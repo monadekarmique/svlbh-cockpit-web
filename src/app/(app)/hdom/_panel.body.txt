@@ -2,7 +2,7 @@
 <div class="app">
 <div class="hdr">
   <h1>VLBH · hDOM Décodage</h1>
-  <span>Digital Shaman Lab · Avenches · pb@vlbh.energy</span>
+  <span>Digital Shaman Lab · Avenches · patrick.bays@svlbh.com</span>
   <button id="btn-export" data-fn="export" style="margin-left:auto;font-size:11px;padding:4px 12px;border-radius:5px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--t1);cursor:pointer;font-family:'Source Sans 3',sans-serif">📋 Exporter</button>
 </div>
 <div class="tabs">
@@ -117,5 +117,5 @@
 </div>
 
 
-<footer>VLBH · hDOM · v0.8.9.2 · Digital Shaman Lab · Patrick Bays &amp; Cornelia Althaus · Avenches, Suisse · pb@vlbh.energy</footer>
+<footer>VLBH · hDOM · v0.8.9.2 · Digital Shaman Lab · Patrick Bays &amp; Cornelia Althaus · Avenches, Suisse · patrick.bays@svlbh.com</footer>
 </div>
