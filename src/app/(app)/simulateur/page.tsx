@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireSt6 } from "@/lib/owner-gate";
 import { createClient } from "@/lib/supabase/server";
+import { PROFILS_IA_MESURES, coutIaMoyenUsd, iaDuMoisChf, seuilCaZ4 } from "@/lib/modele-ia";
 
 export const metadata: Metadata = { title: "Simulateur" };
 export const dynamic = "force-dynamic";
@@ -30,6 +31,10 @@ export const dynamic = "force-dynamic";
 const CHF = new Intl.NumberFormat("fr-CH", {
   style: "currency", currency: "CHF", minimumFractionDigits: 0, maximumFractionDigits: 0,
 });
+const CHF2 = new Intl.NumberFormat("fr-CH", {
+  style: "currency", currency: "CHF", minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
+const USD = (x: number) => `${x.toLocaleString("fr-CH", { maximumFractionDigits: 2 })} $`;
 
 function survieZ2(m: number): number {
   if (m <= 3) return 1 - 0.25 * (m / 3);
@@ -91,6 +96,26 @@ export default async function SimulateurPage({
   const femmesAujourdhui = Number(reel?.femmes_payantes_3m ?? 0);
   const charges = chargesParam ?? Number(reel?.charges_fixes ?? 0);
 
+  // L'IA (modèle d'utilisation du 26.11.2026, src/lib/modele-ia.ts) : coût par profil de praticienne, en dollars par
+  // mois, et la part de chaque profil — mesurés, réglables par l'adresse comme le reste. Le taux dollar → franc est
+  // celui que relève la base (digisha_taux_change, lu par mon_cout_digisha) ; ?usdchf= le remplace.
+  const profils = {
+    intensive: param(q, "iaint", PROFILS_IA_MESURES.intensive, 0, 10000),
+    reguliere: param(q, "iareg", PROFILS_IA_MESURES.reguliere, 0, 10000),
+    legere: param(q, "ialeg", PROFILS_IA_MESURES.legere, 0, 10000),
+    partIntensive: param(q, "pint", PROFILS_IA_MESURES.partIntensive, 0, 1000),
+    partReguliere: param(q, "preg", PROFILS_IA_MESURES.partReguliere, 0, 1000),
+    partLegere: param(q, "pleg", PROFILS_IA_MESURES.partLegere, 0, 1000),
+  };
+  const iaZ2 = param(q, "iaz2", 0, 0, 10000);
+  const { data: cout } = await supabase.rpc("mon_cout_digisha");
+  const tauxBase = Number((cout as { taux_usd_chf?: number } | null)?.taux_usd_chf);
+  const tauxReleve = (cout as { taux_releve_le?: string } | null)?.taux_releve_le ?? null;
+  const usdChf = q["usdchf"] !== undefined ? param(q, "usdchf", 1, 0.01, 10) : Number.isFinite(tauxBase) && tauxBase > 0 ? tauxBase : 1;
+  const tauxSource = q["usdchf"] !== undefined ? "réglé dans l’adresse" : Number.isFinite(tauxBase) && tauxBase > 0 ? `relevé le ${tauxReleve ?? "?"}` : "posé à 1, faute de relevé";
+  const iaMoyUsd = coutIaMoyenUsd(profils);
+  const seuilZ4 = seuilCaZ4(profils.intensive, usdChf, tauxZ4);
+
   const S = 4.33;
   const entreesM = parSemaine * S, decM = decSemaine * S, accM = accSemaine * S;
 
@@ -113,14 +138,18 @@ export default async function SimulateurPage({
       rZ2 += cohorteZ2 * e.z2 * pZ2 * (age === 0 ? 0.5 : 1);
       rAcc += cohorteAcc * pAcc;
     }
-    const rDec = decM * (15 / 40) + (m > 1 ? decM * (25 / 40) : 0);
+    // 26.11.2026 (fable) : le prix était tombé le 09.09 (b3e3354, quand l'étalement 15/40 est arrivé) — chaque
+    // découverte comptait 1 franc au lieu de pDec. Rétabli : le nombre de découvertes facturées × leur prix.
+    const rDec = (decM * (15 / 40) + (m > 1 ? decM * (25 / 40) : 0)) * pDec;
     const rZ3 = z3 * pZ3, rZ4 = z4 * caZ4 * tauxZ4;
+    const total = rDec + rZ2 + rZ3 + rZ4 + rAcc;
+    const ia = iaDuMoisChf(z2, z3, z4, iaMoyUsd, iaZ2, usdChf);
     return {
-      m, z2, z3, z4, acc,
+      m, z2, z3, z4, acc, ia, marge: total - charges - ia,
       // À PORTER = celles qu'il faut accompagner. Les z4 supervisent, elles ne
       // se portent pas — elles sont comptées à part.
       femmes: z2 + z3 + acc,
-      rDec, rZ2, rZ3, rZ4, rAcc, total: rDec + rZ2 + rZ3 + rZ4 + rAcc,
+      rDec, rZ2, rZ3, rZ4, rAcc, total,
     };
   };
   const jalons = [1, 3, 6, 12, 15, 18, 24, 36, 48, 60].filter((j) => j <= mois);
@@ -187,7 +216,7 @@ export default async function SimulateurPage({
       </section>
 
       <div className="overflow-x-auto rounded-lg border border-neutral-200">
-        <table className="w-full min-w-[52rem] text-sm">
+        <table className="w-full min-w-[64rem] text-sm">
           <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-3 py-2">Mois</th>
@@ -197,6 +226,8 @@ export default async function SimulateurPage({
               <th className="px-3 py-2 text-right">Accél.</th>
               <th className="px-3 py-2 text-right">Femmes</th>
               <th className="px-3 py-2 text-right">Encaissé / mois</th>
+              <th className="px-3 py-2 text-right">IA / mois</th>
+              <th className="px-3 py-2 text-right">Marge / mois</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
@@ -211,11 +242,32 @@ export default async function SimulateurPage({
                   {Math.round(l.femmes).toLocaleString("fr-CH")}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{CHF.format(l.total)}</td>
+                <td className="px-3 py-2 text-right tabular-nums text-neutral-500">{CHF.format(l.ia)}</td>
+                <td className={`px-3 py-2 text-right font-medium tabular-nums ${l.marge < 0 ? "text-rose-700" : ""}`}>
+                  {CHF.format(l.marge)}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <section className="space-y-2 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+        <p><strong>L’IA, par praticienne et par mois</strong> (mesurée du 15.09 au 25.11, sur 7 praticiennes ; ton
+        propre usage et les comptes d’essai exclus) : {CHF2.format(iaMoyUsd * usdChf)} en moyenne
+        ({USD(iaMoyUsd)}, taux {usdChf.toLocaleString("fr-CH", { maximumFractionDigits: 4 })} {tauxSource}).</p>
+        <p>Intensive {USD(profils.intensive)} · régulière {USD(profils.reguliere)} · légère {USD(profils.legere)},
+        dans la proportion {profils.partIntensive} / {profils.partReguliere} / {profils.partLegere}. Seules les z3 et
+        z4 l’utilisent aujourd’hui{iaZ2 > 0 ? <>, et ici les z2 à {USD(iaZ2)}</> : null}. Les scripts du Mac
+        (~32 $/mois) sont déjà dans les charges fixes lues à la banque : ils ne sont pas ajoutés.</p>
+        <p>Essaie <a className="underline" href={lien("pint", 4)}>4 intensives sur 7</a> ·{" "}
+        <a className="underline" href={lien("iaz2", 1)}>un tuteur IA pour les z2 à 1 $</a>.</p>
+        {seuilZ4 !== null && (
+          <p>{caZ4 * tauxZ4 < profils.intensive * usdChf ? "⛔" : "•"} <strong>Une z4 intensive</strong> coûte{" "}
+          {CHF2.format(profils.intensive * usdChf)} d’IA par mois ; sa contribution au {fmtPct(tauxZ4 * 100)} % ne la paie
+          qu’au-dessus de {CHF.format(seuilZ4)} de chiffre d’affaires (posé ici à {CHF.format(caZ4)}).</p>
+        )}
+      </section>
 
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         {chargesCouvertesMois1 ? (
