@@ -13,9 +13,9 @@ export const BAFA_POINTS: BafaPoint[] = [
   { id: 2, code: "Pc6 / P6", pinyin: "neiguan", vessel: "Yin Wei Mai" },
   { id: 3, code: "IT3 / SI3", pinyin: "houxi", vessel: "Du Mai" },
   { id: 4, code: "V62 / UB62", pinyin: "shenmo", vessel: "Yang Qiao Mai" },
-  { id: 5, code: "T5 / SJ5", pinyin: "waiguan", vessel: "Yang Wei Mai" },
+  { id: 5, code: "T5 / TE5", pinyin: "waiguan", vessel: "Yang Wei Mai" },
   { id: 6, code: "F41 / GB41", pinyin: "linqi", vessel: "Dai Mai" },
-  { id: 7, code: "R6 / KD6", pinyin: "zhaohai", vessel: "Yin Qiao Mai" },
+  { id: 7, code: "R6 / KI6", pinyin: "zhaohai", vessel: "Yin Qiao Mai" },
   { id: 8, code: "P7 / LU7", pinyin: "lieque", vessel: "Ren Mai" },
 ];
 
