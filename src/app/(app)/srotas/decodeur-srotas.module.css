@@ -4,6 +4,11 @@
 .racine {
   --bleu: #2f4ff0; --bleu2: #6f8cf5; --bloc: #e0457b; --sol: #1f9d6b; --gu: #2a2238;
   font-size: 14px; color: #1b1d2a;
+  /* Pleine largeur (Patrick, 02.12 : « la page était beaucoup mieux avant […] elle exploitait toute la
+     largeur de l'écran ») : on sort du <main> max-w-6xl du layout, pour cette page seule. Les 16px de
+     chaque côté laissent la place d'une barre de défilement visible. */
+  width: calc(100vw - 32px);
+  margin-left: calc(50% - 50vw + 16px);
 }
 .racine :global(.ds-entete) {
   position: sticky; top: 0; z-index: 5; background: #14162a; color: #fff; padding: 12px 18px;
