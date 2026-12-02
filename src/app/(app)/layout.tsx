@@ -12,6 +12,7 @@ import { ExternalAppLink } from "@/components/external-app-link";
 import { PageBreadcrumb } from "@/components/page-breadcrumb";
 import { IdInspectorToggle } from "@/components/id-inspector";
 import { NumberInputSelectAll } from "@/components/number-input-select-all";
+import { peutVoirSrotas } from "@/lib/srotas/acces";
 import { version as appVersion } from "../../../package.json";
 
 // DEC Patrick 23.09.2026 — l'accès au cockpit suit le CANAL, plus le stage (stx).
@@ -152,7 +153,7 @@ export default async function CockpitLayout({
               color="#F2BF1A"
               title="Ouvrir priv.svlbh.com (PWA Priv-1)"
             />
-            <CockpitNav groups={groupedNav({ includeOwner: isOwner, includeCabinet: isSt6Strict })} />
+            <CockpitNav groups={groupedNav({ includeOwner: isOwner, includeCabinet: isSt6Strict, includeSrotas: peutVoirSrotas(navProfile) })} />
             {isOwner && <IdInspectorToggle />}
             <span className="text-neutral-400">·</span>
             <span

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { COCKPIT_NAV } from "@/lib/cockpit-nav";
 import { createClient } from "@/lib/supabase/server";
+import { peutVoirSrotas } from "@/lib/srotas/acces";
 
 export const dynamic = "force-dynamic";
 
@@ -14,14 +15,18 @@ export default async function DashboardPage() {
     data: { user },
   } = await sb.auth.getUser();
   let stx: string | null = null;
+  let svlbhId: string | null = null;
   if (user) {
     const { data: me } = await sb
       .from("praticienne_profile")
-      .select("stx")
+      .select("stx, svlbh_id")
       .eq("supabase_user_id", user.id)
       .maybeSingle();
     stx = (me?.stx as string | null) ?? null;
+    svlbhId = (me?.svlbh_id as string | null) ?? null;
   }
+  // /srotas : tuile visible seulement pour ST6 + Anne (DEC Patrick 02.12.2026).
+  const tuiles = COCKPIT_NAV.filter((t) => t.reserve !== "srotas" || peutVoirSrotas({ stx, svlbh_id: svlbhId }));
   const hideWelcome = stx === "ST6";
 
   return (
@@ -41,7 +46,7 @@ export default async function DashboardPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {COCKPIT_NAV.map((t) => (
+        {tuiles.map((t) => (
           <Link
             key={t.href}
             href={t.href}

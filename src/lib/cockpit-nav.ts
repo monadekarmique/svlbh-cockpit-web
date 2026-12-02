@@ -23,6 +23,8 @@ export type CockpitNavItem = {
   desc: string;
   color: string;
   group: CockpitNavGroup;
+  /** Item réservé : visible seulement si la personne y a droit (ex. /srotas : ST6 + Anne). */
+  reserve?: "srotas";
 };
 
 export const COCKPIT_NAV: CockpitNavItem[] = [
@@ -74,6 +76,17 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     desc: "Quotas billing certifiées + checks énergie M/F",
     color: "#7C3AED",
     group: "routines",
+  },
+  // Sous Routine matin (Patrick 02.12.2026 : « Met le dans le Menu NAV Routines / Sous Routines du matin »).
+  {
+    href: "/srotas",
+    label: "Décodeur des srotas",
+    navLabel: "Srotas",
+    icon: "🜄",
+    desc: "16 srotas · 149 données · ce qui bloque, Gu, solution — ST6 et Anne",
+    color: "#2F4FF0",
+    group: "routines",
+    reserve: "srotas",
   },
   {
     href: "/traces",
@@ -146,15 +159,6 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     icon: "灵",
     desc: "8 points de confluence MTC · paire active selon Tian Gan / Di Zhi",
     color: "#C28D43",
-    group: "chakras",
-  },
-  {
-    href: "/srotas",
-    label: "Décodeur des srotas",
-    navLabel: "Srotas",
-    icon: "🜄",
-    desc: "16 srotas · 149 données · ce qui bloque, Gu, solution — ST6",
-    color: "#2F4FF0",
     group: "chakras",
   },
   {
@@ -407,8 +411,9 @@ export type CockpitNavGroupRendered = {
  * DEC Patrick 2026-05-12 — apparaît auto dans la nav pour ST6 + Cercle SR.
  * Si includeCabinet=false, exclut le groupe "cabinet" (Préparation Soins au
  * Cabinet, ST6 STRICT — DEC Patrick 2026-08-06, Cercle SR ne suffit pas). */
-export function groupedNav(options?: { includeOwner?: boolean; includeCabinet?: boolean }): CockpitNavGroupRendered[] {
+export function groupedNav(options?: { includeOwner?: boolean; includeCabinet?: boolean; includeSrotas?: boolean }): CockpitNavGroupRendered[] {
   const includeOwner = options?.includeOwner ?? false;
+  const includeSrotas = options?.includeSrotas ?? false;
   const includeCabinet = options?.includeCabinet ?? false;
   // Owner (ST6) fusionné EN TÊTE du groupe Support — gate conservé via includeOwner
   // (les non-ST6 ne voient pas les items Owner ; les pages restent gatées par requireOwner).
@@ -419,7 +424,7 @@ export function groupedNav(options?: { includeOwner?: boolean; includeCabinet?: 
     .filter((id) => id !== "cabinet" || includeCabinet)
     .filter((id) => id !== "monde15" || includeOwner)
     .map((id) => {
-      let items = COCKPIT_NAV.filter((i) => i.group === id);
+      let items = COCKPIT_NAV.filter((i) => i.group === id && (i.reserve !== "srotas" || includeSrotas));
       if (id === "support") {
         const ownerItems = includeOwner
           ? COCKPIT_NAV.filter((i) => i.group === "owner")

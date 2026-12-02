@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { resolveProfile } from "@/lib/resolve-profile";
+import { peutVoirSrotas } from "@/lib/srotas/acces";
 
 export async function requireOwner(): Promise<void> {
   // Bearer reader bypass — multi-instances IA
@@ -146,4 +147,25 @@ export async function requireSt5Plus(): Promise<St5PlusGate> {
     svlbhId: profile.svlbh_id as string,
     stx: stx as "ST5" | "ST6",
   };
+}
+
+// Gate /srotas — décodeur des srotas : ST6 + Anne seule (DEC Patrick 02.12.2026, « Anne seule »).
+// La liste vit dans @/lib/srotas/acces, lue aussi par la nav et le tableau de bord.
+export async function requireSrotas(): Promise<void> {
+  const reqHeaders = await headers();
+  if (reqHeaders.get("x-svlbh-bearer-reader")) return;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const profile = await resolveProfile<{
+    svlbh_id: string | null; stx: string | null; pro_status: string | null;
+  }>(supabase, user.id, "svlbh_id, stx, pro_status");
+
+  if (!profile || profile.pro_status !== "ACTIVE" || !peutVoirSrotas(profile)) {
+    redirect("/dashboard");
+  }
 }

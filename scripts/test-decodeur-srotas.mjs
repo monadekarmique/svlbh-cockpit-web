@@ -78,3 +78,19 @@ test("menus portés : Respiration (10 types, un seul), Body temperature, Emotion
   assert.deepEqual(D.EMO_SUR, [2]);
   assert.deepEqual(D.BDE_TYPES, ["Angel", "Antichrist", "Great Adversary"]);
 });
+
+test("accès /srotas : ST6 + Anne seule (DEC Patrick 02.12)", async () => {
+  const { peutVoirSrotas, SROTAS_OUVERT_A } = await import("../src/lib/srotas/acces.ts");
+  assert.equal(SROTAS_OUVERT_A.length, 1);
+  assert.equal(peutVoirSrotas({ stx: "ST6", svlbh_id: "x" }), true);
+  assert.equal(peutVoirSrotas({ stx: "ST5", svlbh_id: "57bd2f8e-53c5-49f8-a778-ed8c2cd75bcc" }), true);
+  assert.equal(peutVoirSrotas({ stx: "ST5", svlbh_id: "autre" }), false);
+  assert.equal(peutVoirSrotas({ stx: "ST4", svlbh_id: null }), false);
+  assert.equal(peutVoirSrotas(null), false);
+  const { groupedNav } = await import("../src/lib/cockpit-nav.ts");
+  const hrefs = (o) => groupedNav(o).flatMap((g) => g.items.map((i) => i.href));
+  assert.ok(hrefs({ includeSrotas: true }).includes("/srotas"));
+  assert.ok(!hrefs({}).includes("/srotas"));
+  const routines = groupedNav({ includeSrotas: true }).find((g) => g.id === "routines").items.map((i) => i.href);
+  assert.equal(routines[routines.indexOf("/routines") + 1], "/srotas", "sous Routine matin");
+});
