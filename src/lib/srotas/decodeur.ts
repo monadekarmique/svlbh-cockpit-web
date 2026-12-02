@@ -1,0 +1,199 @@
+// Décodeur des srotas — données et règles pures (sans React).
+//
+// Source : decodeur-srotas-spec.json, tiré du prototype que Patrick a bâti avec la voix
+// « bee srotas » le 02.12.2026 et validé vers 16h50 (« nous avons un bon prototype pour en
+// faire une extension »). Le même fichier servira au portage dans le socle (Clé électro Mac,
+// Priv 5 Clélect — carte 63aa5993). Ne pas recopier ces listes ailleurs : les lire ici.
+
+import spec from "./decodeur-srotas-spec.json" with { type: "json" };
+
+export type Donnee = {
+  numero: number;
+  code: string;
+  srotas_no: number;
+  srotas: string;
+  couche_no: 1 | 2 | 3 | 4;
+  couche: string;
+  texte_source: string;
+  notion: string;
+};
+export type Pont = { pont: string; notion: string; numeros: number[]; srotas: string[] };
+export type RangEmotion = { r: number; organes: string; A: string[]; B: string[] };
+
+export const SROTAS = spec.numerotation.srotas as { no: number; nom: string }[];
+export const DONNEES = spec.numerotation.donnees as Donnee[];
+export const PONTS = spec.numerotation.ponts as Pont[];
+export const PAR_NO: Record<number, Donnee> = Object.fromEntries(DONNEES.map((d) => [d.numero, d]));
+
+export const COUCHES: Record<number, string> = { 1: "Fonctions", 2: "Mūla · racine", 3: "Marga · chemin", 4: "Mukha · ouverture" };
+export const COURT: Record<number, string> = { 1: "Fonction", 2: "Mūla", 3: "Marga", 4: "Mukha" };
+
+export const POINT_ARRIVEE = spec.points.arrivee_defaut;
+export const POINT_CONSOLIDATION = spec.points.consolidation_defaut;
+
+export const GU = spec.gu.liste as string[];
+export const BDE = "Biblical Dark Entity";
+export const BDE_TYPES = spec.gu.biblical_dark_entity.types as string[];
+
+export const FREQ = spec.frequences_vibratoires as Record<string, string[]>;
+export const EMO_SUR = spec.emotion_code.sur as number[];
+export const EMO_MAX = spec.emotion_code.max as number;
+export const CLE_CHROMA = spec.emotion_code.ou_exclusif as string;
+export const PALETTE_URL = spec.emotion_code.lien_palette as string;
+export const CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
+export const CHOIX_UNIQUE = spec.choix_unique as Record<string, { titre: string; options: string[] }>;
+export const PARTIES = spec.body_parts_or_system_affected.liste as string[];
+export const SOUS_PARTIES = spec.body_parts_or_system_affected.sous_choix as Record<string, string[]>;
+
+/** L'état d'une séance — tout ce que Patrick choisit à l'écran. */
+export type Etat = {
+  arrivee: string;
+  consolidation: string;
+  ordre: number[];               // ce qui bloque, dans l'ordre
+  solution: number[];            // validé en radiesthésie, dans l'ordre
+  gus: Record<string, string[]>; // Gu posés sur l'étiquette d'un numéro qui bloque
+  verts: string[];               // "n|Gu" libérés
+  bde: Record<string, string>;   // type de Biblical Dark Entity par étiquette
+  bdeFerme: number[];            // étiquettes où la ligne du type est refermée
+  emos: Record<string, string[]>;
+  freqs: Record<string, string[]>;
+  choix1: Record<string, string>;
+  disemb: boolean;
+  parties: string[];
+  sous: Record<string, string[]>;
+};
+
+export const etatVide = (): Etat => ({
+  arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, choix1: {}, disemb: false, parties: [], sous: {},
+});
+
+/** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
+export function libere(e: Etat, n: number): boolean {
+  const g = e.gus[n] ?? [];
+  return g.length > 0 && g.every((x) => e.verts.includes(`${n}|${x}`));
+}
+
+export function srotasTouches(e: Etat): number[] {
+  return [...new Set(e.ordre.map((n) => PAR_NO[n].srotas_no))];
+}
+
+/** Couleur d'une case de la barre racine → ouverture : "" neutre, "on" rouge, "so" vert. */
+export function etatCouche(e: Etat, srotasNo: number, couche: number): "" | "on" | "so" {
+  const k = e.ordre.filter((n) => PAR_NO[n].srotas_no === srotasNo && PAR_NO[n].couche_no === couche);
+  const toutesLibres = k.length > 0 && k.every((n) => libere(e, n));
+  if (couche === 1 && e.disemb && !toutesLibres) return "on";
+  if (!k.length) return "";
+  return toutesLibres ? "so" : "on";
+}
+
+export function pontsTouches(e: Etat): Pont[] {
+  return PONTS.filter((p) => p.numeros.some((n) => e.ordre.includes(n)));
+}
+
+export const nomGu = (e: Etat, n: number, g: string) => (g === BDE && e.bde[n] ? `${g} · ${e.bde[n]}` : g);
+
+/** Le relevé de séance, en texte. */
+export function releve(e: Etat): string {
+  const L: string[] = [];
+  const touches = srotasTouches(e);
+  const P = pontsTouches(e);
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length &&
+    !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
+  if (rien) return "";
+  L.push(`Point d'arrivée : ${e.arrivee}`);
+  if (e.consolidation) L.push(`Point de consolidation : ${e.consolidation}`);
+  if (e.ordre.length) {
+    L.push(`Ce qui bloque : ${e.ordre.join(", ")}`);
+    e.ordre.forEach((n, i) => { const d = PAR_NO[n]; L.push(`  ${i + 1}. ${n} ${d.texte_source} — ${d.srotas} / ${COUCHES[d.couche_no]} (${d.code})`); });
+  }
+  if (touches.length) L.push(`Srotas touchés : ${touches.map((no) => SROTAS[no - 1].nom).join(", ")}`);
+  if (P.length) L.push(`Ponts : ${P.map((p) => `${p.pont} ${p.notion}`).join(", ")}`);
+  const avecGu = e.ordre.filter((n) => e.gus[n]?.length);
+  if (avecGu.length) {
+    L.push("Gu qui perturbent :");
+    avecGu.forEach((n) => {
+      const d = PAR_NO[n];
+      L.push(`  ${COURT[d.couche_no]} ${n} ${d.texte_source} (${d.srotas})${libere(e, n) ? " — libérée" : ""} ← ${e.gus[n].map((g) => nomGu(e, n, g) + (e.verts.includes(`${n}|${g}`) ? " ✓" : "")).join(", ")}`);
+    });
+  }
+  if (e.disemb) L.push(`Disembodied Entities : activé — Fonctions en rouge sur ${touches.length} srotas touché(s)`);
+  Object.entries(e.choix1).forEach(([n, v]) => L.push(`${CHOIX_UNIQUE[n]?.titre} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${v}`));
+  if (Object.keys(e.emos).length) {
+    L.push("Émotions (Emotion Code) :");
+    Object.entries(e.emos).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.join(", ")}`));
+  }
+  if (Object.keys(e.freqs).length) {
+    L.push("Fréquences vibratoires :");
+    Object.entries(e.freqs).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.join(", ")}`));
+  }
+  if (e.parties.length) L.push(`Body Parts or System affected : ${e.parties.map((x) => (e.sous[x]?.length ? `${x} (${e.sous[x].join(", ")})` : x)).join(", ")}`);
+  if (e.solution.length) {
+    L.push(`Solution (validée) : ${e.solution.join(", ")}`);
+    e.solution.forEach((n, i) => { const d = PAR_NO[n]; L.push(`  ${i + 1}. ${n} ${d.texte_source} — ${d.srotas} / ${COUCHES[d.couche_no]}`); });
+  }
+  return L.join("\n");
+}
+
+// ── Gestes (fonctions pures : état → nouvel état) ──
+
+const sans = <T,>(o: Record<string, T>, k: string | number) => { const c = { ...o }; delete c[String(k)]; return c; };
+
+export function basculerBlocage(e: Etat, n: number): Etat {
+  if (!e.ordre.includes(n)) return { ...e, ordre: [...e.ordre, n] };
+  return {
+    ...e, ordre: e.ordre.filter((x) => x !== n), gus: sans(e.gus, n), bde: sans(e.bde, n),
+    bdeFerme: e.bdeFerme.filter((x) => x !== n), verts: e.verts.filter((k) => !k.startsWith(`${n}|`)),
+  };
+}
+
+export function ajouterBlocages(e: Etat, nums: number[]): Etat {
+  const ok = nums.filter((n) => PAR_NO[n] && !e.ordre.includes(n));
+  return { ...e, ordre: [...e.ordre, ...new Set(ok)] };
+}
+
+export function basculerSolution(e: Etat, n: number): Etat {
+  return { ...e, solution: e.solution.includes(n) ? e.solution.filter((x) => x !== n) : [...e.solution, n] };
+}
+
+export function choisirGu(e: Etat, n: number, g: string, on: boolean): Etat {
+  const cur = e.gus[n] ?? [];
+  const next = on ? [...cur.filter((x) => x !== g), g] : cur.filter((x) => x !== g);
+  let r: Etat = { ...e, gus: next.length ? { ...e.gus, [n]: next } : sans(e.gus, n) };
+  if (!on) {
+    r = { ...r, verts: r.verts.filter((k) => k !== `${n}|${g}`) };
+    if (g === BDE) r = { ...r, bde: sans(r.bde, n) };
+  }
+  return r;
+}
+
+export function basculerVert(e: Etat, n: number, g: string): Etat {
+  const k = `${n}|${g}`;
+  return { ...e, verts: e.verts.includes(k) ? e.verts.filter((x) => x !== k) : [...e.verts, k] };
+}
+
+/** Emotion Code : 9 au plus, ou la clé chromatique seule. */
+export function choisirEmotion(e: Etat, n: number, emo: string, on: boolean): Etat {
+  let L = e.emos[n] ?? [];
+  if (emo === CLE_CHROMA) L = on ? [CLE_CHROMA] : [];
+  else if (on) {
+    const sansCle = L.filter((x) => x !== CLE_CHROMA);
+    if (sansCle.length >= EMO_MAX) return e;
+    L = [...sansCle.filter((x) => x !== emo), emo];
+  } else L = L.filter((x) => x !== emo);
+  return { ...e, emos: L.length ? { ...e.emos, [n]: L } : sans(e.emos, n) };
+}
+
+export function choisirDansListe(liste: Record<string, string[]>, n: number | string, v: string, on: boolean): Record<string, string[]> {
+  const cur = liste[n] ?? [];
+  const next = on ? [...cur.filter((x) => x !== v), v] : cur.filter((x) => x !== v);
+  return next.length ? { ...liste, [n]: next } : sans(liste, n);
+}
+
+export function choisirPartie(e: Etat, x: string, on: boolean): Etat {
+  return {
+    ...e,
+    parties: on ? [...e.parties.filter((y) => y !== x), x] : e.parties.filter((y) => y !== x),
+    sous: on ? e.sous : sans(e.sous, x),
+  };
+}

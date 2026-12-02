@@ -149,6 +149,15 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     group: "chakras",
   },
   {
+    href: "/srotas",
+    label: "Décodeur des srotas",
+    navLabel: "Srotas",
+    icon: "🜄",
+    desc: "16 srotas · 149 données · ce qui bloque, Gu, solution — ST6",
+    color: "#2F4FF0",
+    group: "chakras",
+  },
+  {
     href: "/pierres",
     label: "Pierres d'enseignement",
     navLabel: "Pierres",

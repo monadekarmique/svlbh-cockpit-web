@@ -1,0 +1,334 @@
+"use client";
+
+// Décodeur des srotas — l'écran. Les données et les règles sont dans @/lib/srotas/decodeur.
+// Port du prototype bâti avec Patrick le 02.12.2026 (bee srotas) ; chaque comportement ci-dessous
+// est une de ses décisions de l'après-midi (voir decodeur-srotas-comportement.md dans la fiche 86b69d94).
+// La séance est gardée dans CE navigateur (localStorage) : rien n'est encore écrit en base.
+
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import styles from "./decodeur-srotas.module.css";
+import {
+  BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
+  FREQ, GU, PALETTE_URL, PAR_NO, PARTIES, POINT_ARRIVEE, POINT_CONSOLIDATION, SOUS_PARTIES, SROTAS,
+  ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
+  choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
+  type Etat,
+} from "@/lib/srotas/decodeur";
+
+const CLE = "svlbh-cockpit-decodeur-srotas-v1";
+
+function Menu({ id, titre, ouvert, setOuvert, classe = "", panneau = "", children }: {
+  id: string; titre: ReactNode; ouvert: string | null; setOuvert: (v: string | null) => void;
+  classe?: string; panneau?: string; children: ReactNode;
+}) {
+  const estOuvert = ouvert === id;
+  return (
+    <div className={`menu ${classe} ${estOuvert ? "ouvert" : ""}`} onClick={(e) => e.stopPropagation()}>
+      <button type="button" onClick={() => setOuvert(estOuvert ? null : id)}>{titre} ▾</button>
+      {estOuvert && (
+        <div className={`panneau ${panneau}`}>
+          {children}
+          <button type="button" className="fermer" onClick={() => setOuvert(null)}>Fermer</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function charger(): Etat {
+  try {
+    const s = localStorage.getItem(CLE);
+    if (s) return { ...etatVide(), ...JSON.parse(s) };
+  } catch { /* séance illisible : on repart à vide */ }
+  return etatVide();
+}
+
+const rien = () => () => {};
+
+/** La séance vit dans le navigateur : l'écran ne se dessine qu'une fois côté client. */
+export function DecodeurSrotas() {
+  const client = useSyncExternalStore(rien, () => true, () => false);
+  return client ? <Decodeur /> : <div className={styles.racine}><div className="vide">Chargement du décodeur…</div></div>;
+}
+
+function Decodeur() {
+  const [e, setE] = useState<Etat>(charger);
+  const [ouvert, setOuvert] = useState<string | null>(null);
+  const [saisie, setSaisie] = useState("");
+  const [razArme, setRazArme] = useState(false);
+  const [copie, setCopie] = useState(false);
+  const razTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Garder la séance à chaque geste.
+  useEffect(() => { localStorage.setItem(CLE, JSON.stringify(e)); }, [e]);
+
+  // Un menu se ferme par Fermer, un clic à côté ou Échap.
+  useEffect(() => {
+    const clic = (ev: MouseEvent) => { if (!(ev.target as HTMLElement).closest(".menu")) setOuvert(null); };
+    const touche = (ev: KeyboardEvent) => { if (ev.key === "Escape") setOuvert(null); };
+    document.addEventListener("mousedown", clic);
+    document.addEventListener("keydown", touche);
+    return () => { document.removeEventListener("mousedown", clic); document.removeEventListener("keydown", touche); };
+  }, []);
+
+  const touches = useMemo(() => srotasTouches(e), [e]);
+  const srSol = useMemo(() => [...new Set(e.solution.map((n) => PAR_NO[n].srotas_no))], [e]);
+  const ponts = useMemo(() => pontsTouches(e), [e]);
+  const texte = useMemo(() => releve(e), [e]);
+
+  function demanderRaz() {
+    if (razArme) {
+      if (razTimer.current) clearTimeout(razTimer.current);
+      setRazArme(false); setOuvert(null); setSaisie("");
+      localStorage.removeItem(CLE);
+      setE(etatVide());
+      return;
+    }
+    setRazArme(true);
+    razTimer.current = setTimeout(() => setRazArme(false), 4000);
+  }
+
+  function lireSaisie() {
+    const nums = (saisie.match(/\d+/g) ?? []).map(Number);
+    setE((x) => ajouterBlocages(x, nums));
+    setSaisie("");
+  }
+
+  const classeLigne = (no: number) => {
+    if (!touches.length && !srSol.length) return "";
+    if (touches.includes(no)) return "allume";
+    return srSol.includes(no) ? "solution" : "eteint";
+  };
+
+  return (
+    <div className={styles.racine}>
+      <div className="ds-entete">
+        <h1>Décodeur des srotas</h1>
+        <div><label>Point d&apos;arrivée</label>
+          <input value={e.arrivee} onChange={(v) => setE({ ...e, arrivee: v.target.value })} placeholder={POINT_ARRIVEE} style={{ width: 190 }} /></div>
+        <div><label>Point de consolidation</label>
+          <input value={e.consolidation} onChange={(v) => setE({ ...e, consolidation: v.target.value })} placeholder={POINT_CONSOLIDATION} style={{ width: 230 }} /></div>
+        <div><label>Ce qui bloque — numéros</label>
+          <input value={saisie} onChange={(v) => setSaisie(v.target.value)} onKeyDown={(v) => { if (v.key === "Enter") lireSaisie(); }} placeholder="5 18 16" style={{ width: 170 }} /></div>
+        <button type="button" className={`ds-raz ${razArme ? "arme" : ""}`} onClick={demanderRaz}>
+          {razArme ? "Tout effacer ? Clique encore" : "Remettre à zéro"}
+        </button>
+      </div>
+
+      <div className="ds-grille">
+        {/* ── Le tableau ── */}
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Srotas</th>
+                {[1, 2, 3, 4].map((c) => (
+                  <th key={c} className={c === 1 && e.disemb ? "disemb-on" : ""}>
+                    {c} {COUCHES[c]}
+                    {c === 1 && (
+                      <label className="interr">
+                        <input type="checkbox" checked={e.disemb} onChange={(v) => setE({ ...e, disemb: v.target.checked })} />
+                        <span>Disembodied Entities</span>
+                      </label>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SROTAS.map((s) => (
+                <tr key={s.no} className={classeLigne(s.no)}>
+                  <th><em>{String(s.no).padStart(2, "0")}</em>{s.nom}</th>
+                  {[1, 2, 3, 4].map((c) => (
+                    <td key={c}>
+                      {DONNEES.filter((d) => d.srotas_no === s.no && d.couche_no === c).map((d) => {
+                        const n = d.numero;
+                        const rang = e.ordre.indexOf(n);
+                        const cls = rang < 0 ? "" : libere(e, n) ? "libere" : "bloque";
+                        const choix = CHOIX_UNIQUE[n];
+                        return (
+                          <div key={n}>
+                            <div className={`it ${cls} ${e.solution.includes(n) ? "sol" : ""}`} title={d.code} onClick={() => setE((x) => basculerBlocage(x, n))}>
+                              <b>{n}</b><span>{d.texte_source}</span>{rang >= 0 && <i className="ord">{rang + 1}</i>}
+                            </div>
+                            {choix && (
+                              <div className="choix1">
+                                <select value={e.choix1[n] ?? ""} title={choix.titre}
+                                  onChange={(v) => setE((x) => { const c1 = { ...x.choix1 }; if (v.target.value) c1[n] = v.target.value; else delete c1[n]; return { ...x, choix1: c1 }; })}>
+                                  <option value="">{choix.titre} ▾</option>
+                                  {choix.options.map((o) => <option key={o}>{o}</option>)}
+                                </select>
+                              </div>
+                            )}
+                            {EMO_SUR.includes(n) && (() => {
+                              const L = e.emos[n] ?? [];
+                              const cle = L.includes(CLE_CHROMA);
+                              const nb = L.filter((x) => x !== CLE_CHROMA).length;
+                              return (
+                                <>
+                                  <Menu id={`emo${n}`} titre="Émotions (Emotion Code)" ouvert={ouvert} setOuvert={setOuvert} classe="chaud" panneau="emo">
+                                    <div className="cleligne">
+                                      <label><input type="checkbox" checked={cle} onChange={(v) => setE((x) => choisirEmotion(x, n, CLE_CHROMA, v.target.checked))} /> {CLE_CHROMA}</label>
+                                      <a className="palette" href={PALETTE_URL} onClick={(v) => { v.preventDefault(); window.open(PALETTE_URL, "svlbh-palette", "width=1180,height=920,left=80,top=60"); }}>Palette ↗</a>
+                                    </div>
+                                    <div className="compte">{cle ? "Clé chromatique choisie : les émotions sont en pause." : `${nb} / ${EMO_MAX} émotions`}</div>
+                                    {CHARTE_EMOTIONS.map((r) => (
+                                      <div key={r.r} style={{ display: "contents" }}>
+                                        <div className="rang">{r.r} · {r.organes}</div>
+                                        {(["A", "B"] as const).flatMap((col) => r[col].map((emo) => {
+                                          const k = `${r.r}${col} ${emo}`;
+                                          const coche = L.includes(k);
+                                          return (
+                                            <label key={k}>
+                                              <input type="checkbox" checked={coche} disabled={cle || (nb >= EMO_MAX && !coche)}
+                                                onChange={(v) => setE((x) => choisirEmotion(x, n, k, v.target.checked))} /> <i>{r.r}{col}</i> {emo}
+                                            </label>
+                                          );
+                                        }))}
+                                      </div>
+                                    ))}
+                                  </Menu>
+                                  {L.map((x) => <span key={x} className="fpuce emo">{x}</span>)}
+                                </>
+                              );
+                            })()}
+                            {FREQ[n] && (
+                              <>
+                                <Menu id={`freq${n}`} titre="Fréquences vibratoires" ouvert={ouvert} setOuvert={setOuvert} classe="chaud">
+                                  {FREQ[n].map((f) => (
+                                    <label key={f}><input type="checkbox" checked={(e.freqs[n] ?? []).includes(f)}
+                                      onChange={(v) => setE((x) => ({ ...x, freqs: choisirDansListe(x.freqs, n, f, v.target.checked) }))} /> {f}</label>
+                                  ))}
+                                </Menu>
+                                {(e.freqs[n] ?? []).map((f) => <span key={f} className="fpuce">{f}</span>)}
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* ── Ce qui bloque, srotas touchés, ponts, relevé ── */}
+        <div className="ds-colonne">
+          <div className="carte">
+            <h2>Ce qui bloque, dans l&apos;ordre</h2>
+            {e.ordre.length ? e.ordre.map((n, i) => {
+              const d = PAR_NO[n];
+              return <div key={n}>{i + 1}. <b>{n}</b> {d.texte_source} — <i>{d.srotas}, {COUCHES[d.couche_no]}</i> <small style={{ color: "#99a" }}>{d.code}</small></div>;
+            }) : <div className="vide">Clique un numéro du tableau, ou tape « 5 18 16 » puis Entrée.</div>}
+          </div>
+
+          <div className="carte">
+            <h2>Srotas touchés : racine → chemin → ouverture</h2>
+            {touches.length ? touches.map((no) => {
+              const mine = e.ordre.filter((n) => PAR_NO[n].srotas_no === no);
+              return (
+                <div key={no}>
+                  <div className="sr">{String(no).padStart(2, "0")} {SROTAS[no - 1].nom} — bloque : {mine.join(", ")}</div>
+                  <div className="chemin">
+                    {[1, 2, 3, 4].map((c) => <div key={c} className={etatCouche(e, no, c)}>{COURT[c] === "Fonction" ? "Fonctions" : COURT[c]}</div>)}
+                  </div>
+                  {mine.map((n) => {
+                    const d = PAR_NO[n];
+                    const ch = e.gus[n] ?? [];
+                    const ferme = e.bdeFerme.includes(n);
+                    return (
+                      <div key={n} className="etiq">
+                        <div className="nom">{COURT[d.couche_no]} <b>{n}</b> {d.texte_source}{libere(e, n) ? " ✓" : ""}</div>
+                        <div>{ch.map((g) => (
+                          <span key={g} className={`puce ${e.verts.includes(`${n}|${g}`) ? "vert" : ""}`} onClick={() => setE((x) => basculerVert(x, n, g))}>{nomGu(e, n, g)}</span>
+                        ))}</div>
+                        {ch.includes(BDE) && (
+                          <div className="bde">
+                            {ferme ? (
+                              <button type="button" className="rouvrir" onClick={() => setE((x) => ({ ...x, bdeFerme: x.bdeFerme.filter((y) => y !== n) }))}>Type de Biblical Dark Entity ▾</button>
+                            ) : (
+                              <>
+                                <label>Type de Biblical Dark Entity Consciousness <span className="st">ST5+</span></label>
+                                <select value={e.bde[n] ?? ""} onChange={(v) => setE((x) => { const b = { ...x.bde }; if (v.target.value) b[n] = v.target.value; else delete b[n]; return { ...x, bde: b }; })}>
+                                  <option value="">— choisir —</option>
+                                  {BDE_TYPES.map((t) => <option key={t}>{t}</option>)}
+                                </select>
+                                <button type="button" className="x" title="Fermer" onClick={() => setE((x) => ({ ...x, bdeFerme: [...x.bdeFerme, n] }))}>✕</button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        <Menu id={`gu${n}`} titre="Gu" ouvert={ouvert} setOuvert={setOuvert} classe="plat" panneau="deux">
+                          {GU.map((g) => (
+                            <label key={g}><input type="checkbox" checked={ch.includes(g)} onChange={(v) => setE((x) => choisirGu(x, n, g, v.target.checked))} /> {g}</label>
+                          ))}
+                        </Menu>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            }) : <div className="vide">—</div>}
+          </div>
+
+          <div className="carte">
+            <h2>Ponts touchés</h2>
+            {ponts.length ? ponts.map((p) => {
+              const pris = p.numeros.filter((n) => e.ordre.includes(n));
+              const autres = p.numeros.filter((n) => !e.ordre.includes(n));
+              return <div key={p.pont}><span className="pont">{p.pont} {p.notion}</span> pris : {pris.join(", ")} · relié à : {autres.map((n) => `${n} (${PAR_NO[n].srotas})`).join(", ")}</div>;
+            }) : <div className="vide">Aucun pont parmi les numéros choisis.</div>}
+          </div>
+
+          <div className="carte">
+            <h2>Relevé de la séance
+              {texte && <button type="button" className="copier" onClick={() => { navigator.clipboard.writeText(texte); setCopie(true); setTimeout(() => setCopie(false), 1500); }}>{copie ? "Copié" : "Copier"}</button>}
+            </h2>
+            {texte ? <pre>{texte}</pre> : <div className="vide">—</div>}
+          </div>
+        </div>
+
+        {/* ── Body Parts et Solution ── */}
+        <div className="ds-colonne">
+          <div className="carte">
+            <h2>Body Parts or System affected</h2>
+            <Menu id="parties" titre="Choisir" ouvert={ouvert} setOuvert={setOuvert} classe="plat">
+              {PARTIES.map((x) => (
+                <div key={x}>
+                  <label><input type="checkbox" checked={e.parties.includes(x)} onChange={(v) => setE((y) => choisirPartie(y, x, v.target.checked))} /> {x}</label>
+                  {(SOUS_PARTIES[x] ?? []).map((s) => (
+                    <label key={s} className="sous"><input type="checkbox" disabled={!e.parties.includes(x)} checked={(e.sous[x] ?? []).includes(s)}
+                      onChange={(v) => setE((y) => ({ ...y, sous: choisirDansListe(y.sous, x, s, v.target.checked) }))} /> {s}</label>
+                  ))}
+                </div>
+              ))}
+            </Menu>
+            <div style={{ marginTop: 6 }}>
+              {e.parties.length ? e.parties.map((x) => <span key={x} className="fpuce partie">{e.sous[x]?.length ? `${x} : ${e.sous[x].join(", ")}` : x}</span>) : <span className="vide">—</span>}
+            </div>
+          </div>
+
+          <div className="carte solc">
+            <h2>Solution</h2>
+            <div style={{ fontSize: 12, color: "#889", marginBottom: 8 }}>Clique ce que la radiesthésie valide : vert.</div>
+            {SROTAS.map((s) => (
+              <div key={s.no}>
+                <div className="solsr">{String(s.no).padStart(2, "0")} {s.nom}</div>
+                {DONNEES.filter((d) => d.srotas_no === s.no).map((d) => {
+                  const r = e.solution.indexOf(d.numero);
+                  return (
+                    <div key={d.numero} className={`solit ${r >= 0 ? "on" : ""}`} title={`${d.code} · ${COUCHES[d.couche_no]}`} onClick={() => setE((x) => basculerSolution(x, d.numero))}>
+                      <b>{d.numero}</b><span>{d.texte_source}</span>{r >= 0 && <i className="ord">{r + 1}</i>}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
