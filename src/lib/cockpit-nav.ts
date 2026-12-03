@@ -316,6 +316,15 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     group: "monde15",
   },
   {
+    href: "/tresorerie",
+    label: "Trésorerie par semaine",
+    navLabel: "Trésorerie",
+    icon: "💧",
+    desc: "Flux de l’activité semaine par semaine — et ce que tu détiens pour Cornelia ou Anne",
+    color: "#0E7490",
+    group: "monde15",
+  },
+  {
     href: "/charges",
     label: "Charges & impôt préalable",
     navLabel: "Charges",
