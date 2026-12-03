@@ -94,3 +94,11 @@ test("accès /srotas : ST6 + Anne seule (DEC Patrick 02.12)", async () => {
   const routines = groupedNav({ includeSrotas: true }).find((g) => g.id === "routines").items.map((i) => i.href);
   assert.equal(routines[routines.indexOf("/routines") + 1], "/srotas", "sous Routine matin");
 });
+
+test("points : deux paires arrivée → consolidation (Patrick 03.12)", () => {
+  assert.deepEqual(D.PAIRES_POINTS.map((p) => p.arrivee), ["Os frontal", "Incisive latérale mandibulaire"]);
+  const e = D.choisirArrivee(D.etatVide(), "Incisive latérale mandibulaire");
+  assert.equal(e.consolidation, "Canine mandibulaire");
+  assert.equal(D.choisirArrivee(e, "Os frontal").consolidation, "Méat acoustique externe");
+  assert.match(D.releve(D.basculerBlocage(e, 5)), /Point d'arrivée : Incisive latérale mandibulaire\nPoint de consolidation : Canine mandibulaire/);
+});

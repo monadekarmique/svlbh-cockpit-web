@@ -30,6 +30,15 @@ export const COURT: Record<number, string> = { 1: "Fonction", 2: "Mūla", 3: "Ma
 
 export const POINT_ARRIVEE = spec.points.arrivee_defaut;
 export const POINT_CONSOLIDATION = spec.points.consolidation_defaut;
+/** Points d'arrivée connus, chacun avec son point de consolidation (Patrick, 03.12 : « Incisive latérale
+ *  mandibulaire et un Point de consolidation à la canine mandibulaire »). */
+export const PAIRES_POINTS = spec.points.paires as { arrivee: string; consolidation: string }[];
+
+/** Choisir le point d'arrivée : un point connu amène son point de consolidation ; un texte libre ne touche à rien. */
+export function choisirArrivee(e: Etat, arrivee: string): Etat {
+  const p = PAIRES_POINTS.find((x) => x.arrivee === arrivee);
+  return p ? { ...e, arrivee, consolidation: p.consolidation } : { ...e, arrivee };
+}
 
 export const GU = spec.gu.liste as string[];
 export const BDE = "Biblical Dark Entity";

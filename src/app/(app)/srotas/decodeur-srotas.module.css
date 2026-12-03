@@ -17,6 +17,7 @@
 .racine :global(.ds-entete h1) { font-size: 19px; margin: 0 8px 4px 0; font-weight: 700; }
 .racine :global(.ds-entete label) { font-size: 12px; opacity: .7; display: block; margin-bottom: 3px; }
 .racine :global(.ds-entete input) { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #444; background: #23263d; color: #fff; }
+.racine :global(.ds-entete select) { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #444; background: #23263d; color: #fff; }
 .racine :global(.ds-raz) { margin-left: auto; font-size: 14px; padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; background: #5a2236; color: #fff; }
 .racine :global(.ds-raz.arme) { background: var(--bloc); font-weight: 700; }
 

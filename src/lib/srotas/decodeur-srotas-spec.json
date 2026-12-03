@@ -1873,7 +1873,11 @@
  },
  "points": {
   "arrivee_defaut": "Os frontal",
-  "consolidation_defaut": "Méat acoustique externe"
+  "consolidation_defaut": "Méat acoustique externe",
+  "paires": [
+   {"arrivee": "Os frontal", "consolidation": "Méat acoustique externe"},
+   {"arrivee": "Incisive latérale mandibulaire", "consolidation": "Canine mandibulaire"}
+  ]
  },
  "gu": {
   "liste": [

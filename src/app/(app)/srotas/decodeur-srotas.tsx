@@ -9,9 +9,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, PALETTE_URL, PAR_NO, PARTIES, POINT_ARRIVEE, POINT_CONSOLIDATION, SOUS_PARTIES, SROTAS,
+  FREQ, GU, PAIRES_POINTS, PALETTE_URL, PAR_NO, PARTIES, SOUS_PARTIES, SROTAS,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
-  choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
+  choisirArrivee, choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
 } from "@/lib/srotas/decodeur";
 
@@ -46,6 +46,9 @@ function charger(): Etat {
 const rien = () => () => {};
 
 /** La séance vit dans le navigateur : l'écran ne se dessine qu'une fois côté client. */
+/** La liste des points connus, plus la valeur gardée d'une séance si elle n'y est pas (ancien texte libre). */
+const avecValeur = (liste: string[], v: string) => [...new Set(v && !liste.includes(v) ? [...liste, v] : liste)];
+
 export function DecodeurSrotas() {
   const client = useSyncExternalStore(rien, () => true, () => false);
   return client ? <Decodeur /> : <div className={styles.racine}><div className="vide">Chargement du décodeur…</div></div>;
@@ -105,9 +108,13 @@ function Decodeur() {
       <div className="ds-entete">
         <h1>Décodeur des srotas</h1>
         <div><label>Point d&apos;arrivée</label>
-          <input value={e.arrivee} onChange={(v) => setE({ ...e, arrivee: v.target.value })} placeholder={POINT_ARRIVEE} style={{ width: 190 }} /></div>
+          <select value={e.arrivee} onChange={(v) => setE(choisirArrivee(e, v.target.value))}>
+            {avecValeur(PAIRES_POINTS.map((p) => p.arrivee), e.arrivee).map((x) => <option key={x} value={x}>{x}</option>)}
+          </select></div>
         <div><label>Point de consolidation</label>
-          <input value={e.consolidation} onChange={(v) => setE({ ...e, consolidation: v.target.value })} placeholder={POINT_CONSOLIDATION} style={{ width: 230 }} /></div>
+          <select value={e.consolidation} onChange={(v) => setE({ ...e, consolidation: v.target.value })}>
+            {avecValeur(PAIRES_POINTS.map((p) => p.consolidation), e.consolidation).map((x) => <option key={x} value={x}>{x}</option>)}
+          </select></div>
         <div><label>Ce qui bloque — numéros</label>
           <input value={saisie} onChange={(v) => setSaisie(v.target.value)} onKeyDown={(v) => { if (v.key === "Enter") lireSaisie(); }} placeholder="5 18 16" style={{ width: 170 }} /></div>
         <button type="button" className={`ds-raz ${razArme ? "arme" : ""}`} onClick={demanderRaz}>
