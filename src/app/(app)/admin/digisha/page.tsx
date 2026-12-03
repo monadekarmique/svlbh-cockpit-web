@@ -221,7 +221,8 @@ export default async function MoniteurDigishaPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Moniteur DiGiSha</h1>
         <p className="mt-1 text-sm text-neutral-500">
           Les échanges des {JOURS} derniers jours, par personne — et les gestes de réglage.
-          Mesuré à l&apos;ouverture de la page.
+          Mesuré à l&apos;ouverture de la page.{" "}
+          <a href="/admin/digisha/savoirs" className="underline">Savoirs de DiGiSha</a>
         </p>
       </header>
 

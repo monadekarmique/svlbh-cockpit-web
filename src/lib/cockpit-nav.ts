@@ -181,6 +181,17 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     group: "owner",
   },
   {
+    // 04.12.2026 — Patrick : « j'ai besoin dans cockpit d'une page qui me permette de revoir les savoirs de DiGiSha et
+    // travailler sur les savoir à construire ».
+    href: "/admin/digisha/savoirs",
+    label: "Savoirs de DiGiSha",
+    navLabel: "Savoirs DiGiSha",
+    icon: "🧠",
+    desc: "Ce que DiGiSha sait (savoirs des apps, lexique, fiches) et ce qui reste à construire (termes, entrées à valider)",
+    color: "#6D28D9",
+    group: "owner",
+  },
+  {
     href: "/pathologies-entites",
     label: "Pathologies & entités",
     navLabel: "Pathologies",
