@@ -115,9 +115,17 @@ test("PN sur 5 : 10.1 et 10.9 du catalogue, au choix, dans le relevé (Patrick 0
   assert.equal(D.releve(e), "");
 });
 
-test("83 : réactivation des fréquences bloquées — Âme, Sur-Âme, Monade (Patrick 04.12)", () => {
-  assert.deepEqual(D.REACT["83"], ["Âme", "Sur-Âme", "Monade"]);
+test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", () => {
+  assert.deepEqual(D.REACT_SUR, ["83"]);
+  assert.equal(D.STAGES_VOIE.length, 13);
+  assert.equal(D.libelleVoie("ame", "20"), "LI6");
+  assert.equal(D.libelleVoie("surAme", D.cleCroisement("20", "21")), "LI6 × HT7");
+  assert.equal(D.libelleVoie("monade", D.cleMonade("20", "21", "28", "17")), "(LI6 × HT7) × (ST5 × ST17-1618 · ST17)");
   let e = D.etatVide();
-  e = { ...e, reacts: D.choisirDansListe(e.reacts, 83, "Monade", true) };
-  assert.match(D.releve(e), /Réactivation des fréquences bloquées \(Ma voie\) :\n  83 Sympathetic nervous system \(Majjā\) ← Monade/);
+  e = D.choisirVoie(e, 83, "ame", "20", true);
+  e = D.choisirVoie(e, 83, "surAme", D.cleCroisement("20", "21"), true);
+  e = D.choisirVoie(e, 83, "monade", D.cleMonade("20", "21", "28", "17"), true);
+  assert.match(D.releve(e), /Réactivation des fréquences bloquées \(Ma voie\) :\n  83 Sympathetic nervous system \(Majjā\)\n    Âme : LI6\n    Sur-Âme : LI6 × HT7\n    Monade : \(LI6 × HT7\) × \(ST5 × ST17-1618 · ST17\)/);
+  for (const [niv, k] of [["ame", "20"], ["surAme", "20x21"], ["monade", "20x21/28x17"]]) e = D.choisirVoie(e, 83, niv, k, false);
+  assert.deepEqual(e.voie, {});
 });

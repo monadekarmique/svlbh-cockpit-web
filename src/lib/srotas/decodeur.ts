@@ -52,9 +52,41 @@ export const PALETTE_URL = spec.emotion_code.lien_palette as string;
 export const CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
 /** Programmes négatifs (PN) proposés sur un numéro — libellés du catalogue du socle. */
 export const PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
-/** Réactivation des fréquences bloquées (onglet Ma voie) : Âme, Sur-Âme, Monade, par numéro. */
+/** Réactivation des fréquences bloquées (onglet Ma voie de Désancrage) : sur quels numéros, et les
+ *  réactivations individuelles publiées (lues en base le 04.12.2026). Âme = une réactivation ;
+ *  Sur-Âme = un croisement A × B ; Monade = un croisement de croisements (A × B) × (C × D). */
 export const REACT_TITRE = spec.reactivations.titre as string;
-export const REACT = spec.reactivations.sur as Record<string, string[]>;
+export const REACT_SUR = spec.reactivations.sur as string[];
+export type StageVoie = { st: number; libelle: string; signature: string; frequence_hz: number | null };
+export const STAGES_VOIE = spec.reactivations.stages as StageVoie[];
+export type Voie = { ame: string[]; surAme: string[]; monade: string[] }; // "17" · "17x18" · "17x18/19x20"
+export type NiveauVoie = keyof Voie;
+export const NIVEAUX_VOIE: { cle: NiveauVoie; titre: string }[] = [
+  { cle: "ame", titre: "Âme" }, { cle: "surAme", titre: "Sur-Âme" }, { cle: "monade", titre: "Monade" },
+];
+
+const stageLib = (st: string) => STAGES_VOIE.find((x) => String(x.st) === st)?.libelle ?? `ST${st}`;
+const croisLib = (c: string) => c.split("x").map(stageLib).join(" × ");
+/** Libellé d'un choix : « LI6 », « LI6 × HT7 », « (LI6 × HT7) × (ST5 × LI6) ». */
+export function libelleVoie(niveau: NiveauVoie, cle: string): string {
+  if (niveau === "ame") return stageLib(cle);
+  if (niveau === "surAme") return croisLib(cle);
+  return cle.split("/").map((c) => `(${croisLib(c)})`).join(" × ");
+}
+
+const voieVide = (): Voie => ({ ame: [], surAme: [], monade: [] });
+/** Ajoute (on) ou retire un choix d'un niveau ; un numéro sans plus aucun choix disparaît. */
+export function choisirVoie(e: Etat, n: number | string, niveau: NiveauVoie, cle: string, on: boolean): Etat {
+  const v = { ...voieVide(), ...(e.voie[n] ?? {}) };
+  const L = v[niveau].filter((x) => x !== cle);
+  const next: Voie = { ...v, [niveau]: on ? [...L, cle] : L };
+  const vide = !next.ame.length && !next.surAme.length && !next.monade.length;
+  const voie = { ...e.voie };
+  if (vide) delete voie[String(n)]; else voie[String(n)] = next;
+  return { ...e, voie };
+}
+export const cleCroisement = (a: string, b: string) => `${a}x${b}`;
+export const cleMonade = (a: string, b: string, c: string, d: string) => `${a}x${b}/${c}x${d}`;
 export const CHOIX_UNIQUE = spec.choix_unique as Record<string, { titre: string; options: string[] }>;
 export const PARTIES = spec.body_parts_or_system_affected.liste as string[];
 export const SOUS_PARTIES = spec.body_parts_or_system_affected.sous_choix as Record<string, string[]>;
@@ -72,7 +104,7 @@ export type Etat = {
   emos: Record<string, string[]>;
   freqs: Record<string, string[]>;
   pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
-  reacts: Record<string, string[]>; // réactivations choisies par numéro (Âme, Sur-Âme, Monade)
+  voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
   choix1: Record<string, string>;
   disemb: boolean;
   parties: string[];
@@ -81,7 +113,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, reacts: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -114,7 +146,7 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.reacts).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.voie).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
@@ -147,9 +179,14 @@ export function releve(e: Etat): string {
     L.push("Programmes négatifs :");
     Object.entries(e.pns).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.map((x) => PN[n]?.find((p) => p.value === x)?.label ?? x).join(" ; ")}`));
   }
-  if (Object.keys(e.reacts).length) {
+  if (Object.keys(e.voie).length) {
     L.push(`${REACT_TITRE} (Ma voie) :`);
-    Object.entries(e.reacts).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.join(", ")}`));
+    Object.entries(e.voie).forEach(([n, v]) => {
+      L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas})`);
+      NIVEAUX_VOIE.forEach(({ cle, titre }) => {
+        if (v[cle]?.length) L.push(`    ${titre} : ${v[cle].map((x) => libelleVoie(cle, x)).join(" ; ")}`);
+      });
+    });
   }
   if (e.parties.length) L.push(`Body Parts or System affected : ${e.parties.map((x) => (e.sous[x]?.length ? `${x} (${e.sous[x].join(", ")})` : x)).join(", ")}`);
   if (e.solution.length) {

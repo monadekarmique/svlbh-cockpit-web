@@ -78,6 +78,13 @@
 .racine :global(.fpuce.pn) { background: #fde4e4; color: #8a1f1f; white-space: normal; }
 .racine :global(.menu.pn > button) { color: #8a1f1f; border-color: #f0c4c4; }
 .racine :global(.menu.pn.ouvert > button) { background: #8a1f1f; color: #fff; }
+.racine :global(.panneau.voie) { width: 560px; max-height: 70vh; overflow: auto; }
+.racine :global(.panneau.voie label) { white-space: normal; }
+.racine :global(.compose) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
+.racine :global(.compose select) { font-size: 12px; padding: 2px 4px; border-radius: 6px; max-width: 150px; }
+.racine :global(.compose button) { font-size: 12px; padding: 2px 10px; border-radius: 7px; border: 0; background: #1c3f8a; color: #fff; cursor: pointer; }
+.racine :global(.voiepose) { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #1c3f8a; padding: 1px 0; }
+.racine :global(.voiepose .x) { margin-left: auto; cursor: pointer; color: #99a; background: none; border: 0; font-size: 13px; }
 .racine :global(.fpuce.react) { background: #e3eefc; color: #1c3f8a; }
 .racine :global(.menu.react > button) { color: #1c3f8a; border-color: #c4d6f0; }
 .racine :global(.menu.react.ouvert > button) { background: #1c3f8a; color: #fff; }

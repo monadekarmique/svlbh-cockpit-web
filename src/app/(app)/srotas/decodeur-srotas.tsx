@@ -9,9 +9,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, PAIRES_POINTS, PN, REACT, REACT_TITRE, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
-  choisirArrivee, choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
+  choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
 } from "@/lib/srotas/decodeur";
 
@@ -46,6 +46,45 @@ function charger(): Etat {
 const rien = () => () => {};
 
 /** La séance vit dans le navigateur : l'écran ne se dessine qu'une fois côté client. */
+/** Le panneau des réactivations (onglet Ma voie) : Âme à cocher, Sur-Âme et Monade à composer. */
+function VoieChoix({ n, e, setE }: { n: number; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
+  const premier = String(STAGES_VOIE[0]?.st ?? "");
+  const [ab, setAb] = useState([premier, premier]);
+  const [abcd, setAbcd] = useState([premier, premier, premier, premier]);
+  const v = e.voie[n] ?? { ame: [], surAme: [], monade: [] };
+  const choix = (val: string, set: (x: string) => void, cle: string) => (
+    <select key={cle} value={val} onChange={(x) => set(x.target.value)}>
+      {STAGES_VOIE.map((s) => <option key={s.st} value={String(s.st)} title={s.signature}>{s.libelle}</option>)}
+    </select>
+  );
+  const posee = (niveau: "surAme" | "monade", L: string[]) => L.map((x) => (
+    <div key={x} className="voiepose">{libelleVoie(niveau, x)}
+      <button type="button" className="x" title="Retirer" onClick={() => setE((y) => choisirVoie(y, n, niveau, x, false))}>✕</button></div>
+  ));
+  return (
+    <>
+      <div className="rang">Âme — réactivations individuelles</div>
+      {STAGES_VOIE.map((s) => (
+        <label key={s.st} title={s.signature}><input type="checkbox" checked={v.ame.includes(String(s.st))}
+          onChange={(x) => setE((y) => choisirVoie(y, n, "ame", String(s.st), x.target.checked))} /> {s.libelle} <i>{s.signature}</i></label>
+      ))}
+      <div className="rang">Sur-Âme — croisement A × B</div>
+      <div className="compose">
+        {choix(ab[0], (x) => setAb([x, ab[1]]), "a")} × {choix(ab[1], (x) => setAb([ab[0], x]), "b")}
+        <button type="button" onClick={() => setE((y) => choisirVoie(y, n, "surAme", cleCroisement(ab[0], ab[1]), true))}>Ajouter</button>
+      </div>
+      {posee("surAme", v.surAme)}
+      <div className="rang">Monade — (A × B) × (C × D)</div>
+      <div className="compose">
+        ({choix(abcd[0], (x) => setAbcd([x, abcd[1], abcd[2], abcd[3]]), "a")} × {choix(abcd[1], (x) => setAbcd([abcd[0], x, abcd[2], abcd[3]]), "b")})
+        × ({choix(abcd[2], (x) => setAbcd([abcd[0], abcd[1], x, abcd[3]]), "c")} × {choix(abcd[3], (x) => setAbcd([abcd[0], abcd[1], abcd[2], x]), "d")})
+        <button type="button" onClick={() => setE((y) => choisirVoie(y, n, "monade", cleMonade(abcd[0], abcd[1], abcd[2], abcd[3]), true))}>Ajouter</button>
+      </div>
+      {posee("monade", v.monade)}
+    </>
+  );
+}
+
 /** « le 5 », « les 5 et 34 », « les 5, 34 et 54 » */
 const lesNumeros = (L: number[]) =>
   L.length === 1 ? `le ${L[0]}` : `les ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]}`;
@@ -204,16 +243,14 @@ function Decodeur() {
                                 </>
                               );
                             })()}
-                            {REACT[n] && (
+                            {REACT_SUR.includes(String(n)) && (
                               <>
-                                <Menu id={`react${n}`} titre={REACT_TITRE} ouvert={ouvert} setOuvert={setOuvert} classe="react">
-                                  <div className="compte">Onglet Ma voie</div>
-                                  {REACT[n].map((x) => (
-                                    <label key={x}><input type="checkbox" checked={(e.reacts[n] ?? []).includes(x)}
-                                      onChange={(v) => setE((y) => ({ ...y, reacts: choisirDansListe(y.reacts, n, x, v.target.checked) }))} /> {x}</label>
-                                  ))}
+                                <Menu id={`react${n}`} titre={REACT_TITRE} ouvert={ouvert} setOuvert={setOuvert} classe="react" panneau="voie">
+                                  <VoieChoix n={n} e={e} setE={setE} />
                                 </Menu>
-                                {(e.reacts[n] ?? []).map((x) => <span key={x} className="fpuce react">Réactivation · {x}</span>)}
+                                {NIVEAUX_VOIE.flatMap(({ cle, titre }) => (e.voie[n]?.[cle] ?? []).map((x) => (
+                                  <span key={cle + x} className="fpuce react">{titre} · {libelleVoie(cle, x)}</span>
+                                )))}
                               </>
                             )}
                             {PN[n] && (
