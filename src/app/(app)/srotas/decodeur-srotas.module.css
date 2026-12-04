@@ -98,6 +98,15 @@
 .racine :global(.bde .x) { margin-left: auto; cursor: pointer; color: #99a; font-size: 14px; padding: 0 4px; background: none; border: 0; }
 .racine :global(.bde .rouvrir) { cursor: pointer; color: #6a5a90; font-size: 11px; border: 1px solid #d9d2ea; border-radius: 9px; padding: 1px 8px; background: #fff; }
 .racine :global(.pont) { display: inline-block; margin: 3px 4px 3px 0; padding: 3px 8px; border-radius: 10px; background: var(--bloc); color: #fff; font-size: 13px; }
+.racine :global(.aide) { font-size: 12px; color: #667; margin: 0 0 8px; }
+.racine :global(.pontbloc) { margin: 0 0 12px; }
+.racine :global(.ponttab) { margin-top: 5px; font-size: 12px; }
+.racine :global(.ponttab th) { padding: 3px 6px; font-weight: 600; }
+.racine :global(.ponttab td) { padding: 3px 6px; }
+.racine :global(.ponttab td:first-child) { text-align: right; font-weight: 700; color: var(--bleu); width: 34px; }
+.racine :global(.ponttab tr.pris td) { background: var(--bloc); color: #fff; }
+.racine :global(.horspont) { font-size: 13px; margin: 6px 0; }
+.racine :global(.statut) { font-size: 11px; color: #99a; font-style: italic; margin-top: 8px; }
 .racine :global(.solsr) { font-weight: 700; font-size: 13px; color: var(--bleu); margin: 8px 0 2px; }
 .racine :global(.solit) { display: flex; gap: 6px; align-items: baseline; padding: 2px 5px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 .racine :global(.solit:hover) { background: #eefaf4; }

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, PAIRES_POINTS, PALETTE_URL, PAR_NO, PARTIES, SOUS_PARTIES, SROTAS,
+  FREQ, GU, PAIRES_POINTS, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
@@ -46,6 +46,10 @@ function charger(): Etat {
 const rien = () => () => {};
 
 /** La séance vit dans le navigateur : l'écran ne se dessine qu'une fois côté client. */
+/** « le 5 », « les 5 et 34 », « les 5, 34 et 54 » */
+const lesNumeros = (L: number[]) =>
+  L.length === 1 ? `le ${L[0]}` : `les ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]}`;
+
 /** La liste des points connus, plus la valeur gardée d'une séance si elle n'y est pas (ancien texte libre). */
 const avecValeur = (liste: string[], v: string) => [...new Set(v && !liste.includes(v) ? [...liste, v] : liste)];
 
@@ -77,6 +81,7 @@ function Decodeur() {
   const touches = useMemo(() => srotasTouches(e), [e]);
   const srSol = useMemo(() => [...new Set(e.solution.map((n) => PAR_NO[n].srotas_no))], [e]);
   const ponts = useMemo(() => pontsTouches(e), [e]);
+  const horsPont = e.ordre.filter((n) => !PONTS.some((p) => p.numeros.includes(n)));
   const texte = useMemo(() => releve(e), [e]);
 
   function demanderRaz() {
@@ -282,11 +287,29 @@ function Decodeur() {
 
           <div className="carte">
             <h2>Ponts touchés</h2>
-            {ponts.length ? ponts.map((p) => {
-              const pris = p.numeros.filter((n) => e.ordre.includes(n));
-              const autres = p.numeros.filter((n) => !e.ordre.includes(n));
-              return <div key={p.pont}><span className="pont">{p.pont} {p.notion}</span> pris : {pris.join(", ")} · relié à : {autres.map((n) => `${n} (${PAR_NO[n].srotas})`).join(", ")}</div>;
-            }) : <div className="vide">Aucun pont parmi les numéros choisis.</div>}
+            {ponts.length ? <>
+              <p className="aide">Un pont, c&apos;est le même organe dans plusieurs srotas. Les autres numéros du pont sont des pistes à tester au pendule.</p>
+              {ponts.map((p) => {
+                const pris = p.numeros.filter((n) => e.ordre.includes(n));
+                return (
+                  <div key={p.pont} className="pontbloc">
+                    <div><span className="pont">{p.pont} {p.notion}</span> parce que tu as mis {lesNumeros(pris)}</div>
+                    <table className="ponttab">
+                      <thead><tr><th>N°</th><th>Case</th><th>Srotas</th></tr></thead>
+                      <tbody>{p.numeros.map((n) => (
+                        <tr key={n} className={pris.includes(n) ? "pris" : ""}>
+                          <td>{n}</td><td>{PAR_NO[n].texte_source}</td><td>{PAR_NO[n].srotas}, {COURT[PAR_NO[n].couche_no]}</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                );
+              })}
+            </> : <div className="vide">Aucun pont parmi les numéros choisis.</div>}
+            {horsPont.map((n) => (
+              <div key={n} className="horspont">Le <b>{n}</b> ({PAR_NO[n].texte_source}) n&apos;est dans aucun pont : il n&apos;apparaît que dans {PAR_NO[n].srotas}.</div>
+            ))}
+            {(ponts.length > 0 || horsPont.length > 0) && <div className="statut">Ponts regroupés par bee srotas, pas encore validés par Patrick.</div>}
           </div>
 
           <div className="carte">
