@@ -106,10 +106,18 @@ test("points : deux paires arrivée → consolidation (Patrick 03.12)", () => {
 test("PN sur 5 : 10.1 et 10.9 du catalogue, au choix, dans le relevé (Patrick 04.12)", () => {
   assert.deepEqual(D.PN["5"].map((p) => p.value), ["10.1", "10.9"]);
   assert.deepEqual(D.PN["141"], D.PN["5"], "aussi sur 141 Heart");
+  assert.deepEqual(D.PN["145"].map((p) => p.label), ["5.2 Je fuis dès qu'une relation devient sérieuse"], "145 Marmani");
   assert.equal(D.PN["5"][1].label, "10.9 Je m'efforce d'être indispensable pour ne pas être quitté(e)");
   let e = D.etatVide();
   e = { ...e, pns: D.choisirDansListe(e.pns, 5, "10.9", true) };
   assert.match(D.releve(e), /Programmes négatifs :\n  5 Left chamber of heart \(Prāna\) ← 10\.9 Je m'efforce/);
   e = { ...e, pns: D.choisirDansListe(e.pns, 5, "10.9", false) };
   assert.equal(D.releve(e), "");
+});
+
+test("83 : réactivation des fréquences bloquées — Âme, Sur-Âme, Monade (Patrick 04.12)", () => {
+  assert.deepEqual(D.REACT["83"], ["Âme", "Sur-Âme", "Monade"]);
+  let e = D.etatVide();
+  e = { ...e, reacts: D.choisirDansListe(e.reacts, 83, "Monade", true) };
+  assert.match(D.releve(e), /Réactivation des fréquences bloquées \(Ma voie\) :\n  83 Sympathetic nervous system \(Majjā\) ← Monade/);
 });

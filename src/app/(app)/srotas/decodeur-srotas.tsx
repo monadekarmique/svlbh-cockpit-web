@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, PAIRES_POINTS, PN, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, PAIRES_POINTS, PN, REACT, REACT_TITRE, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
@@ -204,13 +204,27 @@ function Decodeur() {
                                 </>
                               );
                             })()}
+                            {REACT[n] && (
+                              <>
+                                <Menu id={`react${n}`} titre={REACT_TITRE} ouvert={ouvert} setOuvert={setOuvert} classe="react">
+                                  <div className="compte">Onglet Ma voie</div>
+                                  {REACT[n].map((x) => (
+                                    <label key={x}><input type="checkbox" checked={(e.reacts[n] ?? []).includes(x)}
+                                      onChange={(v) => setE((y) => ({ ...y, reacts: choisirDansListe(y.reacts, n, x, v.target.checked) }))} /> {x}</label>
+                                  ))}
+                                </Menu>
+                                {(e.reacts[n] ?? []).map((x) => <span key={x} className="fpuce react">Réactivation · {x}</span>)}
+                              </>
+                            )}
                             {PN[n] && (
                               <>
                                 <Menu id={`pn${n}`} titre="Programmes négatifs" ouvert={ouvert} setOuvert={setOuvert} classe="pn">
-                                  <div className="compte">{PN[n][0].category}</div>
-                                  {PN[n].map((p) => (
-                                    <label key={p.value}><input type="checkbox" checked={(e.pns[n] ?? []).includes(p.value)}
+                                  {PN[n].map((p, i) => (
+                                    <div key={p.value}>
+                                    {(i === 0 || PN[n][i - 1].category !== p.category) && <div className="compte">{p.category}</div>}
+                                    <label><input type="checkbox" checked={(e.pns[n] ?? []).includes(p.value)}
                                       onChange={(v) => setE((x) => ({ ...x, pns: choisirDansListe(x.pns, n, p.value, v.target.checked) }))} /> {p.label}</label>
+                                    </div>
                                   ))}
                                 </Menu>
                                 {(e.pns[n] ?? []).map((x) => <span key={x} className="fpuce pn">{PN[n].find((p) => p.value === x)?.label ?? x}</span>)}

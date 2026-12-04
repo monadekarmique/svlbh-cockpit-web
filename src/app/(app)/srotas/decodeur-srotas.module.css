@@ -78,6 +78,9 @@
 .racine :global(.fpuce.pn) { background: #fde4e4; color: #8a1f1f; white-space: normal; }
 .racine :global(.menu.pn > button) { color: #8a1f1f; border-color: #f0c4c4; }
 .racine :global(.menu.pn.ouvert > button) { background: #8a1f1f; color: #fff; }
+.racine :global(.fpuce.react) { background: #e3eefc; color: #1c3f8a; }
+.racine :global(.menu.react > button) { color: #1c3f8a; border-color: #c4d6f0; }
+.racine :global(.menu.react.ouvert > button) { background: #1c3f8a; color: #fff; }
 .racine :global(.fpuce.partie) { margin-left: 0; background: #dff1e9; color: #155c40; }
 
 /* colonnes de droite */
