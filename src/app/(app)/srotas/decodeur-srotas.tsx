@@ -163,8 +163,8 @@ function Decodeur() {
           <input value={saisie} onChange={(v) => setSaisie(v.target.value)} onKeyDown={(v) => { if (v.key === "Enter") lireSaisie(); }} placeholder="5 18 16" style={{ width: 170 }} /></div>
         <Menu id="hz110" titre="110 Hz" ouvert={ouvert} setOuvert={setOuvert} classe="plat hz" panneau="hz">
           {LIENS_110HZ.map((l) => (
-            <a key={l.url} className="hzlien" href={l.url}
-              onClick={(v) => { v.preventDefault(); window.open(l.url, "svlbh-110hz", "width=1180,height=920,left=80,top=60"); setOuvert(null); }}>
+            <a key={l.url} className="hzlien" href={l.url} target="_blank" rel="noopener"
+              onClick={() => setOuvert(null)}>
               <b>{l.titre} ↗</b><span>{l.sous}</span>
             </a>
           ))}
@@ -299,7 +299,8 @@ function Decodeur() {
           </table>
         </div>
 
-        {/* ── Ce qui bloque, srotas touchés, ponts, relevé ── */}
+        {/* ── Ce qui bloque, srotas touchés, ponts, relevé ── (ds-cote : transparent en grand écran, une seule colonne collante en dessous de 1728 px) */}
+        <div className="ds-cote">
         <div className="ds-colonne">
           <div className="carte">
             <h2>Ce qui bloque, dans l&apos;ordre</h2>
@@ -430,6 +431,7 @@ function Decodeur() {
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </div>
