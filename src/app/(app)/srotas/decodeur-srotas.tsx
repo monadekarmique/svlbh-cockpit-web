@@ -224,8 +224,9 @@ function Decodeur() {
                                     </div>
                                     <div className="compte">{cle ? "Clé chromatique choisie : les émotions sont en pause." : `${nb} / ${EMO_MAX} émotions`}</div>
                                     {CHARTE_EMOTIONS.map((r) => (
-                                      <div key={r.r} style={{ display: "contents" }}>
+                                      <div key={r.r}>
                                         <div className="rang">{r.r} · {r.organes}</div>
+                                        <div className="rangemos">
                                         {(["A", "B"] as const).flatMap((col) => r[col].map((emo) => {
                                           const k = `${r.r}${col} ${emo}`;
                                           const coche = L.includes(k);
@@ -236,6 +237,7 @@ function Decodeur() {
                                             </label>
                                           );
                                         }))}
+                                        </div>
                                       </div>
                                     ))}
                                   </Menu>

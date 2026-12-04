@@ -57,7 +57,9 @@
 .racine :global(.menu.chaud.ouvert > button) { background: #a0622a; color: #fff; }
 .racine :global(.panneau) { position: absolute; z-index: 20; left: 0; top: 100%; background: #fff; border: 1px solid #d9d2ea; border-radius: 8px; padding: 6px 8px; margin-top: 4px; box-shadow: 0 6px 20px #0002; min-width: 240px; }
 .racine :global(.panneau.deux) { columns: 2; column-gap: 10px; width: 420px; }
-.racine :global(.panneau.emo) { columns: 2; width: 440px; max-height: 60vh; overflow: auto; }
+.racine :global(.panneau.emo) { width: 440px; max-height: 70vh; overflow-y: auto; }
+/* Rang par rang (colonne A puis B) : les colonnes CSS sous une hauteur bornée rangeaient les rangs 5-6 hors champ, à droite. */
+.racine :global(.panneau.emo .rangemos) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 10px; }
 .racine :global(.panneau label) { display: block; white-space: nowrap; cursor: pointer; padding: 1px 0; }
 .racine :global(.panneau label.sous) { margin-left: 22px; color: #4b3a8a; }
 .racine :global(.panneau input:disabled) { opacity: .4; }
