@@ -1917,6 +1917,7 @@
    "Jus de Gingembre / Curcuma / Citron"
   ]
  },
+ "programmes_negatifs": {"source": "svlbh-core, Resources/programme_negatif.json (libellés recopiés mot pour mot)", "demande": "Patrick 04.12.2026 : « sur 5 Left chamber of the heart, je veux ajouter deux PN Catégorie 10 Abandon/Rejet : 10.9 … 10.1 … que je veux pouvoir choisir pour décoder » ; puis « et ceci se met aussi sur 141 » (Heart, Mano)", "sur": {"5": [{"value": "10.1", "label": "10.1 Je m'accroche aux relations même toxiques", "category": "10. ABANDON ET REJET - Blessure relationnelle"}, {"value": "10.9", "label": "10.9 Je m'efforce d'être indispensable pour ne pas être quitté(e)", "category": "10. ABANDON ET REJET - Blessure relationnelle"}], "141": [{"value": "10.1", "label": "10.1 Je m'accroche aux relations même toxiques", "category": "10. ABANDON ET REJET - Blessure relationnelle"}, {"value": "10.9", "label": "10.9 Je m'efforce d'être indispensable pour ne pas être quitté(e)", "category": "10. ABANDON ET REJET - Blessure relationnelle"}]}},
  "emotion_code": {
   "sur": [
    2

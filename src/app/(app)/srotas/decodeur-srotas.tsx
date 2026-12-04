@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, PAIRES_POINTS, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, PAIRES_POINTS, PN, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
@@ -204,6 +204,18 @@ function Decodeur() {
                                 </>
                               );
                             })()}
+                            {PN[n] && (
+                              <>
+                                <Menu id={`pn${n}`} titre="Programmes négatifs" ouvert={ouvert} setOuvert={setOuvert} classe="pn">
+                                  <div className="compte">{PN[n][0].category}</div>
+                                  {PN[n].map((p) => (
+                                    <label key={p.value}><input type="checkbox" checked={(e.pns[n] ?? []).includes(p.value)}
+                                      onChange={(v) => setE((x) => ({ ...x, pns: choisirDansListe(x.pns, n, p.value, v.target.checked) }))} /> {p.label}</label>
+                                  ))}
+                                </Menu>
+                                {(e.pns[n] ?? []).map((x) => <span key={x} className="fpuce pn">{PN[n].find((p) => p.value === x)?.label ?? x}</span>)}
+                              </>
+                            )}
                             {FREQ[n] && (
                               <>
                                 <Menu id={`freq${n}`} titre="Fréquences vibratoires" ouvert={ouvert} setOuvert={setOuvert} classe="chaud">

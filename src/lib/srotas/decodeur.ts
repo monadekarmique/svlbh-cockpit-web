@@ -50,6 +50,8 @@ export const EMO_MAX = spec.emotion_code.max as number;
 export const CLE_CHROMA = spec.emotion_code.ou_exclusif as string;
 export const PALETTE_URL = spec.emotion_code.lien_palette as string;
 export const CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
+/** Programmes négatifs (PN) proposés sur un numéro — libellés du catalogue du socle. */
+export const PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
 export const CHOIX_UNIQUE = spec.choix_unique as Record<string, { titre: string; options: string[] }>;
 export const PARTIES = spec.body_parts_or_system_affected.liste as string[];
 export const SOUS_PARTIES = spec.body_parts_or_system_affected.sous_choix as Record<string, string[]>;
@@ -66,6 +68,7 @@ export type Etat = {
   bdeFerme: number[];            // étiquettes où la ligne du type est refermée
   emos: Record<string, string[]>;
   freqs: Record<string, string[]>;
+  pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
   choix1: Record<string, string>;
   disemb: boolean;
   parties: string[];
@@ -74,7 +77,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -107,7 +110,7 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
@@ -135,6 +138,10 @@ export function releve(e: Etat): string {
   if (Object.keys(e.freqs).length) {
     L.push("Fréquences vibratoires :");
     Object.entries(e.freqs).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.join(", ")}`));
+  }
+  if (Object.keys(e.pns).length) {
+    L.push("Programmes négatifs :");
+    Object.entries(e.pns).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.map((x) => PN[n]?.find((p) => p.value === x)?.label ?? x).join(" ; ")}`));
   }
   if (e.parties.length) L.push(`Body Parts or System affected : ${e.parties.map((x) => (e.sous[x]?.length ? `${x} (${e.sous[x].join(", ")})` : x)).join(", ")}`);
   if (e.solution.length) {
