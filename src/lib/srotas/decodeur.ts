@@ -49,6 +49,13 @@ export const EMO_SUR = spec.emotion_code.sur as number[];
 export const EMO_MAX = spec.emotion_code.max as number;
 export const CLE_CHROMA = spec.emotion_code.ou_exclusif as string;
 export const PALETTE_URL = spec.emotion_code.lien_palette as string;
+
+/** Menu de l'en-tête, à droite de « Ce qui bloque » (DEC Patrick 04.12.2026 : « je veux que svlbh.com/110hz
+ *  et svlbh.com/110hz/duo s'affichent comme menu à droite de ce qui bloque »). Titres = <title> des pages, lus le 04.12. */
+export const LIENS_110HZ: { url: string; titre: string; sous: string }[] = [
+  { url: "https://svlbh.com/110hz", titre: "110 Hz", sous: "Chambres résonantes & bascule des hémisphères" },
+  { url: "https://svlbh.com/110hz/duo", titre: "110 Hz · Duo", sous: "Une résonance — ou deux ? · Instrument duo" },
+];
 export const CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
 /** Programmes négatifs (PN) proposés sur un numéro — libellés du catalogue du socle. */
 export const PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;

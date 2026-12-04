@@ -129,3 +129,7 @@ test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", 
   for (const [niv, k] of [["ame", "20"], ["surAme", "20x21"], ["monade", "20x21/28x17"]]) e = D.choisirVoie(e, 83, niv, k, false);
   assert.deepEqual(e.voie, {});
 });
+
+test("en-tête : menu 110 Hz (Patrick 04.12)", () => {
+  assert.deepEqual(D.LIENS_110HZ.map((l) => l.url), ["https://svlbh.com/110hz", "https://svlbh.com/110hz/duo"]);
+});

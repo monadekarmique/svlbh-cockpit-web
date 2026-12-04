@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
@@ -161,6 +161,14 @@ function Decodeur() {
           </select></div>
         <div><label>Ce qui bloque — numéros</label>
           <input value={saisie} onChange={(v) => setSaisie(v.target.value)} onKeyDown={(v) => { if (v.key === "Enter") lireSaisie(); }} placeholder="5 18 16" style={{ width: 170 }} /></div>
+        <Menu id="hz110" titre="110 Hz" ouvert={ouvert} setOuvert={setOuvert} classe="plat hz" panneau="hz">
+          {LIENS_110HZ.map((l) => (
+            <a key={l.url} className="hzlien" href={l.url}
+              onClick={(v) => { v.preventDefault(); window.open(l.url, "svlbh-110hz", "width=1180,height=920,left=80,top=60"); setOuvert(null); }}>
+              <b>{l.titre} ↗</b><span>{l.sous}</span>
+            </a>
+          ))}
+        </Menu>
         <button type="button" className={`ds-raz ${razArme ? "arme" : ""}`} onClick={demanderRaz}>
           {razArme ? "Tout effacer ? Clique encore" : "Remettre à zéro"}
         </button>

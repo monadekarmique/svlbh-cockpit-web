@@ -131,3 +131,11 @@
 .racine :global(.solit .ord) { color: var(--sol); }
 .racine :global(pre) { white-space: pre-wrap; font: 12px ui-monospace, monospace; background: #f3f4f8; padding: 10px; border-radius: 8px; }
 .racine :global(.copier) { font-size: 12px; border: 1px solid #d5d9e6; background: #fff; border-radius: 7px; padding: 3px 9px; cursor: pointer; float: right; }
+/* Menu 110 Hz de l'en-tête (à droite de « Ce qui bloque »). */
+.racine :global(.ds-entete .menu.hz > button) { font-size: 15px; padding: 6px 14px; border-radius: 8px; color: #fff; background: #23263d; border-color: #444; }
+.racine :global(.ds-entete .menu.hz.ouvert > button) { background: #2f4ff0; border-color: #2f4ff0; color: #fff; }
+.racine :global(.panneau.hz) { width: 340px; color: #222; }
+.racine :global(.panneau.hz .hzlien) { display: block; padding: 7px 8px; border-radius: 6px; text-decoration: none; color: #1c3f8a; }
+.racine :global(.panneau.hz .hzlien:hover) { background: #eef2fd; }
+.racine :global(.panneau.hz .hzlien b) { display: block; font-size: 14px; }
+.racine :global(.panneau.hz .hzlien span) { display: block; font-size: 12px; color: #667; }
