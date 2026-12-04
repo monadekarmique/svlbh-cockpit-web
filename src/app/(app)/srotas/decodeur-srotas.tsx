@@ -10,6 +10,7 @@ import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
   FREQ, GU, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
@@ -92,7 +93,9 @@ const lesNumeros = (L: number[]) =>
 /** La liste des points connus, plus la valeur gardée d'une séance si elle n'y est pas (ancien texte libre). */
 const avecValeur = (liste: string[], v: string) => [...new Set(v && !liste.includes(v) ? [...liste, v] : liste)];
 
-export function DecodeurSrotas() {
+/** `spec` vient de la page serveur, après le contrôle d'accès : elle n'est dans aucun fichier JavaScript public. */
+export function DecodeurSrotas({ spec }: { spec: Spec }) {
+  installerSpec(spec);
   const client = useSyncExternalStore(rien, () => true, () => false);
   return client ? <Decodeur /> : <div className={styles.racine}><div className="vide">Chargement du décodeur…</div></div>;
 }

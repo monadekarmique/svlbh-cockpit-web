@@ -3,6 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as D from "../src/lib/srotas/decodeur.ts";
+import spec from "../src/lib/srotas/decodeur-srotas-spec.json" with { type: "json" };
+import fs from "node:fs";
+D.installerSpec(spec);
 
 test("16 srotas, 149 données numérotées 1–149, codes uniques", () => {
   assert.equal(D.SROTAS.length, 16);
@@ -132,4 +135,13 @@ test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", 
 
 test("en-tête : menu 110 Hz (Patrick 04.12)", () => {
   assert.deepEqual(D.LIENS_110HZ.map((l) => l.url), ["https://svlbh.com/110hz", "https://svlbh.com/110hz/duo"]);
+});
+
+test("la spec n'est importée par aucun module client (carte cf0517a1)", () => {
+  const regles = fs.readFileSync(new URL("../src/lib/srotas/decodeur.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(regles, /^import (?!type )[^\n]*decodeur-srotas-spec/m);
+  const ecran = fs.readFileSync(new URL("../src/app/(app)/srotas/decodeur-srotas.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(ecran, /decodeur-srotas-spec/);
+  const page = fs.readFileSync(new URL("../src/app/(app)/srotas/page.tsx", import.meta.url), "utf8");
+  assert.ok(page.indexOf("requireSrotas()") > 0 && !page.includes('"use client"'));
 });

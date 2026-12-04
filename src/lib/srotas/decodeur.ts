@@ -5,7 +5,11 @@
 // faire une extension »). Le même fichier servira au portage dans le socle (Clé électro Mac,
 // Priv 5 Clélect — carte 63aa5993). Ne pas recopier ces listes ailleurs : les lire ici.
 
-import spec from "./decodeur-srotas-spec.json" with { type: "json" };
+// La spec n'est PAS importée ici (carte cf0517a1, 02.12) : importée par ce module, elle partait dans un fichier
+// JavaScript public, téléchargeable sans connexion. La page serveur la lit après le contrôle d'accès et la
+// passe au décodeur, qui appelle installerSpec() avant tout. Import de TYPE seulement : effacé à la compilation.
+import type SpecJson from "./decodeur-srotas-spec.json";
+export type Spec = typeof SpecJson;
 
 export type Donnee = {
   numero: number;
@@ -20,19 +24,19 @@ export type Donnee = {
 export type Pont = { pont: string; notion: string; numeros: number[]; srotas: string[] };
 export type RangEmotion = { r: number; organes: string; A: string[]; B: string[] };
 
-export const SROTAS = spec.numerotation.srotas as { no: number; nom: string }[];
-export const DONNEES = spec.numerotation.donnees as Donnee[];
-export const PONTS = spec.numerotation.ponts as Pont[];
-export const PAR_NO: Record<number, Donnee> = Object.fromEntries(DONNEES.map((d) => [d.numero, d]));
+export let SROTAS: { no: number; nom: string }[] = [];
+export let DONNEES: Donnee[] = [];
+export let PONTS: Pont[] = [];
+export let PAR_NO: Record<number, Donnee> = {};
 
 export const COUCHES: Record<number, string> = { 1: "Fonctions", 2: "Mūla · racine", 3: "Marga · chemin", 4: "Mukha · ouverture" };
 export const COURT: Record<number, string> = { 1: "Fonction", 2: "Mūla", 3: "Marga", 4: "Mukha" };
 
-export const POINT_ARRIVEE = spec.points.arrivee_defaut;
-export const POINT_CONSOLIDATION = spec.points.consolidation_defaut;
+export let POINT_ARRIVEE: string = "";
+export let POINT_CONSOLIDATION: string = "";
 /** Points d'arrivée connus, chacun avec son point de consolidation (Patrick, 03.12 : « Incisive latérale
  *  mandibulaire et un Point de consolidation à la canine mandibulaire »). */
-export const PAIRES_POINTS = spec.points.paires as { arrivee: string; consolidation: string }[];
+export let PAIRES_POINTS: { arrivee: string; consolidation: string }[] = [];
 
 /** Choisir le point d'arrivée : un point connu amène son point de consolidation ; un texte libre ne touche à rien. */
 export function choisirArrivee(e: Etat, arrivee: string): Etat {
@@ -40,15 +44,15 @@ export function choisirArrivee(e: Etat, arrivee: string): Etat {
   return p ? { ...e, arrivee, consolidation: p.consolidation } : { ...e, arrivee };
 }
 
-export const GU = spec.gu.liste as string[];
+export let GU: string[] = [];
 export const BDE = "Biblical Dark Entity";
-export const BDE_TYPES = spec.gu.biblical_dark_entity.types as string[];
+export let BDE_TYPES: string[] = [];
 
-export const FREQ = spec.frequences_vibratoires as Record<string, string[]>;
-export const EMO_SUR = spec.emotion_code.sur as number[];
-export const EMO_MAX = spec.emotion_code.max as number;
-export const CLE_CHROMA = spec.emotion_code.ou_exclusif as string;
-export const PALETTE_URL = spec.emotion_code.lien_palette as string;
+export let FREQ: Record<string, string[]> = {};
+export let EMO_SUR: number[] = [];
+export let EMO_MAX: number = 0;
+export let CLE_CHROMA: string = "";
+export let PALETTE_URL: string = "";
 
 /** Menu de l'en-tête, à droite de « Ce qui bloque » (DEC Patrick 04.12.2026 : « je veux que svlbh.com/110hz
  *  et svlbh.com/110hz/duo s'affichent comme menu à droite de ce qui bloque »). Titres = <title> des pages, lus le 04.12. */
@@ -56,16 +60,16 @@ export const LIENS_110HZ: { url: string; titre: string; sous: string }[] = [
   { url: "https://svlbh.com/110hz", titre: "110 Hz", sous: "Chambres résonantes & bascule des hémisphères" },
   { url: "https://svlbh.com/110hz/duo", titre: "110 Hz · Duo", sous: "Une résonance — ou deux ? · Instrument duo" },
 ];
-export const CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
+export let CHARTE_EMOTIONS: RangEmotion[] = [];
 /** Programmes négatifs (PN) proposés sur un numéro — libellés du catalogue du socle. */
-export const PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
+export let PN: Record<string, { value: string; label: string; category: string }[]> = {};
 /** Réactivation des fréquences bloquées (onglet Ma voie de Désancrage) : sur quels numéros, et les
  *  réactivations individuelles publiées (lues en base le 04.12.2026). Âme = une réactivation ;
  *  Sur-Âme = un croisement A × B ; Monade = un croisement de croisements (A × B) × (C × D). */
-export const REACT_TITRE = spec.reactivations.titre as string;
-export const REACT_SUR = spec.reactivations.sur as string[];
+export let REACT_TITRE: string = "";
+export let REACT_SUR: string[] = [];
 export type StageVoie = { st: number; libelle: string; signature: string; frequence_hz: number | null };
-export const STAGES_VOIE = spec.reactivations.stages as StageVoie[];
+export let STAGES_VOIE: StageVoie[] = [];
 export type Voie = { ame: string[]; surAme: string[]; monade: string[] }; // "17" · "17x18" · "17x18/19x20"
 export type NiveauVoie = keyof Voie;
 export const NIVEAUX_VOIE: { cle: NiveauVoie; titre: string }[] = [
@@ -94,9 +98,9 @@ export function choisirVoie(e: Etat, n: number | string, niveau: NiveauVoie, cle
 }
 export const cleCroisement = (a: string, b: string) => `${a}x${b}`;
 export const cleMonade = (a: string, b: string, c: string, d: string) => `${a}x${b}/${c}x${d}`;
-export const CHOIX_UNIQUE = spec.choix_unique as Record<string, { titre: string; options: string[] }>;
-export const PARTIES = spec.body_parts_or_system_affected.liste as string[];
-export const SOUS_PARTIES = spec.body_parts_or_system_affected.sous_choix as Record<string, string[]>;
+export let CHOIX_UNIQUE: Record<string, { titre: string; options: string[] }> = {};
+export let PARTIES: string[] = [];
+export let SOUS_PARTIES: Record<string, string[]> = {};
 
 /** L'état d'une séance — tout ce que Patrick choisit à l'écran. */
 export type Etat = {
@@ -264,4 +268,33 @@ export function choisirPartie(e: Etat, x: string, on: boolean): Etat {
     parties: on ? [...e.parties.filter((y) => y !== x), x] : e.parties.filter((y) => y !== x),
     sous: on ? e.sous : sans(e.sous, x),
   };
+}
+
+let installee: Spec | null = null;
+/** Pose les données du décodeur. Appelée par l'écran (spec reçue de la page serveur) et par les tests. */
+export function installerSpec(spec: Spec): void {
+  if (installee === spec) return;
+  SROTAS = spec.numerotation.srotas as { no: number; nom: string }[];
+  DONNEES = spec.numerotation.donnees as Donnee[];
+  PONTS = spec.numerotation.ponts as Pont[];
+  POINT_ARRIVEE = spec.points.arrivee_defaut;
+  POINT_CONSOLIDATION = spec.points.consolidation_defaut;
+  PAIRES_POINTS = spec.points.paires as { arrivee: string; consolidation: string }[];
+  GU = spec.gu.liste as string[];
+  BDE_TYPES = spec.gu.biblical_dark_entity.types as string[];
+  FREQ = spec.frequences_vibratoires as Record<string, string[]>;
+  EMO_SUR = spec.emotion_code.sur as number[];
+  EMO_MAX = spec.emotion_code.max as number;
+  CLE_CHROMA = spec.emotion_code.ou_exclusif as string;
+  PALETTE_URL = spec.emotion_code.lien_palette as string;
+  CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
+  PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
+  REACT_TITRE = spec.reactivations.titre as string;
+  REACT_SUR = spec.reactivations.sur as string[];
+  STAGES_VOIE = spec.reactivations.stages as StageVoie[];
+  CHOIX_UNIQUE = spec.choix_unique as Record<string, { titre: string; options: string[] }>;
+  PARTIES = spec.body_parts_or_system_affected.liste as string[];
+  SOUS_PARTIES = spec.body_parts_or_system_affected.sous_choix as Record<string, string[]>;
+  PAR_NO = Object.fromEntries(DONNEES.map((d) => [d.numero, d]));
+  installee = spec;
 }

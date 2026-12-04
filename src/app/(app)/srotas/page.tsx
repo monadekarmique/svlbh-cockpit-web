@@ -6,11 +6,13 @@
 import type { Metadata } from "next";
 import { requireSrotas } from "@/lib/owner-gate";
 import { DecodeurSrotas } from "./decodeur-srotas";
+// Lue ici, côté serveur, après requireSrotas() : jamais importée par un composant client (carte cf0517a1).
+import spec from "@/lib/srotas/decodeur-srotas-spec.json";
 
 export const metadata: Metadata = { title: "Décodeur des srotas" };
 export const dynamic = "force-dynamic";
 
 export default async function SrotasPage() {
   await requireSrotas();
-  return <DecodeurSrotas />;
+  return <DecodeurSrotas spec={spec} />;
 }
