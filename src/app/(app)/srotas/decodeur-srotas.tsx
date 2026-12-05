@@ -385,7 +385,7 @@ function Decodeur() {
           <div className="carte">
             <h2>Ponts touchés</h2>
             {ponts.length ? <>
-              <p className="aide">Un pont, c&apos;est le même organe dans plusieurs srotas. Les autres numéros du pont sont des pistes à tester au pendule.</p>
+              <p className="aide">Un pont, c&apos;est le même organe dans plusieurs srotas. Les autres numéros du pont sont des pistes à tester au pendule : un clic sur une ligne la met dans ce qui bloque (ou l&apos;en retire).</p>
               {ponts.map((p) => {
                 const pris = p.numeros.filter((n) => e.ordre.includes(n));
                 return (
@@ -394,7 +394,8 @@ function Decodeur() {
                     <table className="ponttab">
                       <thead><tr><th>N°</th><th>Case</th><th>Srotas</th></tr></thead>
                       <tbody>{p.numeros.map((n) => (
-                        <tr key={n} className={pris.includes(n) ? "pris" : ""}>
+                        <tr key={n} className={pris.includes(n) ? "pris" : ""} onClick={() => setE((x) => basculerBlocage(x, n))}
+                          title={pris.includes(n) ? "Retirer de ce qui bloque" : "Mettre dans ce qui bloque"}>
                           <td>{n}</td><td>{PAR_NO[n].texte_source}</td><td>{PAR_NO[n].srotas}, {COURT[PAR_NO[n].couche_no]}</td>
                         </tr>
                       ))}</tbody>

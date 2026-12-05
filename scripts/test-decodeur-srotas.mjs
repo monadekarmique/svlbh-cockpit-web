@@ -136,6 +136,15 @@ test("listes à cocher sur 7, 9, 16, 26, 34 (Patrick 05.12)", () => {
   assert.equal(D.releve(e), "");
 });
 
+test("pont P20 : 19 le montre, un clic sur 119 le met aussi dans ce qui bloque (Patrick 05.12)", () => {
+  let e = D.basculerBlocage(D.etatVide(), 19);
+  const p = D.pontsTouches(e).find((x) => x.pont === "P20");
+  assert.deepEqual(p.numeros, [19, 119]);
+  e = D.basculerBlocage(e, 119);
+  assert.deepEqual(e.ordre, [19, 119]);
+  assert.deepEqual(D.pontsTouches(e).map((x) => x.pont), ["P20"]);
+});
+
 test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", () => {
   assert.deepEqual(D.REACT_SUR, ["83"]);
   assert.equal(D.STAGES_VOIE.length, 13);
