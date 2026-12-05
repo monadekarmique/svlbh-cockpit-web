@@ -218,6 +218,9 @@
 .racine :global(.ponttab tbody tr) { cursor: pointer; }
 .racine :global(.ponttab tbody tr:not(.pris):hover td) { background: #fde4e4; }
 .racine :global(.ponttab tr.pris td) { background: var(--bloc); color: #fff; }
+.racine :global(.ponttab tr.pris.libre td) { background: var(--sol); }
+.racine :global(.ponttab tr.sol td) { box-shadow: inset 0 0 0 1px var(--sol); }
+.racine :global(.pont.libre) { background: var(--sol) !important; color: #fff !important; border-color: var(--sol) !important; }
 .racine :global(.horspont) { font-size: 13px; margin: 6px 0; }
 .racine :global(.statut) { font-size: 11px; color: #99a; font-style: italic; margin-top: 8px; }
 .racine :global(.solsr) { font-weight: 700; font-size: 13px; color: var(--bleu); margin: 8px 0 2px; }

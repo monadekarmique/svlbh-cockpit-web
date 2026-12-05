@@ -654,13 +654,16 @@ function Decodeur() {
               <p className="aide">Un pont, c&apos;est le même organe dans plusieurs srotas. Les autres numéros du pont sont des pistes à tester au pendule : un clic sur une ligne la met dans ce qui bloque (ou l&apos;en retire).</p>
               {ponts.map((p) => {
                 const pris = p.numeros.filter((n) => e.ordre.includes(n));
+                // Vert comme le grand tableau (Patrick 05.12) : une ligne libérée est verte ; le pont l'est quand tous ses numéros mis sont libérés.
+                const libres = pris.filter((n) => libere(e, n));
+                const pontLibre = pris.length > 0 && libres.length === pris.length;
                 return (
                   <div key={p.pont} className="pontbloc">
-                    <div><span className="pont">{p.pont} {p.notion}</span> parce que tu as mis {lesNumeros(pris)}</div>
+                    <div><span className={`pont ${pontLibre ? "libre" : ""}`}>{p.pont} {p.notion}{pontLibre ? " ✓" : ""}</span> parce que tu as mis {lesNumeros(pris)}{libres.length > 0 && !pontLibre ? ` (libéré : ${lesNumeros(libres)})` : ""}</div>
                     <table className="ponttab">
                       <thead><tr><th>N°</th><th>Case</th><th>Srotas</th></tr></thead>
                       <tbody>{p.numeros.map((n) => (
-                        <tr key={n} className={pris.includes(n) ? "pris" : ""} onClick={() => setE((x) => basculerBlocage(x, n))}
+                        <tr key={n} className={libres.includes(n) ? "pris libre" : pris.includes(n) ? "pris" : e.solution.includes(n) ? "sol" : ""} onClick={() => setE((x) => basculerBlocage(x, n))}
                           title={pris.includes(n) ? "Retirer de ce qui bloque" : "Mettre dans ce qui bloque"}>
                           <td>{n}</td><td>{PAR_NO[n].texte_source}</td><td>{PAR_NO[n].srotas}, {COURT[PAR_NO[n].couche_no]}</td>
                         </tr>
