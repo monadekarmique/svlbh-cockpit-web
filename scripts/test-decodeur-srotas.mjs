@@ -151,6 +151,8 @@ test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide
   assert.equal(l.titre, "Approche symbolique pour Fibromes utérins et énergies femmasc bloquées");
   assert.deepEqual(l.sections.map((s) => s.titre), ["Le regard symbolique", "Le regard pragmatique", "Lecture MTC des fibromes — les méridiens impliqués"]);
   assert.ok(l.sections[2].blocs.some((b) => b.type === "h4" && b.text.startsWith("CV15 Jiuwei")));
+  assert.equal(l.sections[2].blocs.at(-1).type, "wushen", "Wu Shen interactif à la fin de la lecture MTC");
+  assert.deepEqual(l.wushen.esprits.map((s) => s.name), ["Po", "Hun", "Shen", "Zhi", "Yi"]);
   assert.deepEqual(Object.keys(D.LECTURES), ["102"]);
 });
 
@@ -173,6 +175,22 @@ test("102 : termes soulignés — totems (plusieurs) et portails permanents (un 
   assert.match(r, /Fréquences vibratoires — 102 Fallopian tubes \(Artava\) : Wolf \(Loup\) ; Owl \(Hibou\)/);
   assert.match(r, /Portails énergétiques — 102 Fallopian tubes \(Artava\) : 2\. Porte du Sommet \(GV20\)/);
   e = D.choisirTerme(D.choisirTerme(D.choisirTerme(e, 102, "portails", "2", false), 102, "totems", "Wolf", false), 102, "totems", "Owl", false);
+  assert.equal(D.releve(e), "");
+});
+
+test("102 : Wu Shen réordonnable, dynamique Wu Xing et relevé (capture iPad de Patrick, 05.12)", () => {
+  let e = D.etatVide();
+  assert.deepEqual(D.ordreWuShen(e, 102), ["po", "hun", "shen", "zhi", "yi"]);
+  // l'ordre de la capture : Po › Shen › Zhi › Yi › Hun
+  e = D.deplacerEsprit(e, 102, 1, 1); e = D.deplacerEsprit(e, 102, 2, 1); e = D.deplacerEsprit(e, 102, 3, 1);
+  assert.deepEqual(D.ordreWuShen(e, 102), ["po", "shen", "zhi", "yi", "hun"]);
+  const r = D.releve(e);
+  assert.match(r, /Wu Shen — 102 Fallopian tubes \(Artava\) : N1 魄 Po › N3 神 Shen › N4 志 Zhi › N5 意 Yi › N2 魂 Hun/);
+  assert.match(r, /  Po \(Métal\) est nourri par Shen|  Po \(Métal\) est contrôlé par Shen \(Feu\)/);
+  assert.match(r, /  Zhi \(Eau\) est contrôlé par Yi \(Terre\)/);
+  assert.equal(D.deplacerEsprit(e, 102, 0, -1), e, "le premier ne monte pas");
+  e = D.deplacerEsprit(e, 102, 4, -1); e = D.deplacerEsprit(e, 102, 3, -1); e = D.deplacerEsprit(e, 102, 2, -1);
+  assert.deepEqual(e.wushen, {}, "revenu à l'ordre par défaut : rien dans la séance");
   assert.equal(D.releve(e), "");
 });
 

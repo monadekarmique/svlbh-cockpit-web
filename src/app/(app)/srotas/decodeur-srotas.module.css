@@ -117,8 +117,32 @@
 .racine :global(.panneau.lecture .choixinline) { color: #6a1b4d; font-size: 12px; font-weight: 600; }
 .racine :global(.panneau.lecture .fenetreterme) { position: sticky; top: -10px; z-index: 2; background: #fff; border: 1px solid #d9b7cc; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; box-shadow: 0 6px 16px #0002; }
 .racine :global(.panneau.lecture .fenetreterme .tt) { font-weight: 700; color: #6a1b4d; margin-bottom: 4px; }
-.racine :global(.panneau.lecture .choixterme) { max-height: 38vh; overflow-y: auto; columns: 2; column-gap: 12px; }
-.racine :global(.panneau.lecture .choixterme > div) { break-inside: avoid; }
+.racine :global(.panneau.lecture .choixterme) { max-height: 42vh; overflow-y: auto; overflow-x: hidden; }
+.racine :global(.panneau.lecture .choixterme > div) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-items: start; }
+.racine :global(.panneau.lecture .choixterme .compte) { grid-column: 1 / -1; position: sticky; top: 0; background: #fff; z-index: 1; padding: 3px 0; }
+.racine :global(.panneau.lecture .wushen) { margin: 10px 0 6px; padding: 10px; border: 1px solid #e3dcef; border-radius: 10px; background: #fcfbfe; }
+.racine :global(.wushen .wstitre) { text-align: center; font-size: 18px; font-family: serif; color: #3a2f5c; }
+.racine :global(.wushen .wssous) { font-size: 11.5px; color: #7a7a7a; font-style: italic; margin: 2px 0 6px; }
+.racine :global(.wushen .wsh) { font-weight: 700; margin: 8px 0 4px; color: #2b2b2b; }
+.racine :global(.wushen .wsh.dyn) { color: #5E35B1; }
+.racine :global(.wushen .wschemin) { font-size: 12.5px; margin-bottom: 6px; }
+.racine :global(.wushen .wschemin i) { color: #aaa; font-style: normal; }
+.racine :global(.wushen .wsn) { display: inline-block; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px; vertical-align: 1px; }
+.racine :global(.wushen .wsrang) { border: 1px solid #eee; border-radius: 8px; padding: 5px 8px; margin-bottom: 5px; }
+.racine :global(.wushen .wstete) { display: flex; align-items: center; gap: 6px; }
+.racine :global(.wushen .wsnom) { all: unset; cursor: pointer; flex: 1; font-weight: 700; font-size: 14px; }
+.racine :global(.wushen .wsnom span) { font-weight: 400; color: #777; font-size: 12px; margin-left: 4px; }
+.racine :global(.wushen .wsbt) { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 13px; }
+.racine :global(.wushen .wsbt:disabled) { opacity: .3; cursor: default; }
+.racine :global(.wushen .wscorps) { padding: 6px 0 2px 26px; font-size: 12.5px; }
+.racine :global(.wushen .wsgrille) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
+.racine :global(.wushen .wsgrille > div) { background: #fff; border-radius: 6px; padding: 3px 6px; }
+.racine :global(.wushen small) { display: block; font-size: 9px; font-weight: 700; }
+.racine :global(.wushen .wsligne) { margin-bottom: 4px; }
+.racine :global(.wushen .wsdyn) { margin: 0 0 4px; padding-left: 18px; }
+.racine :global(.wushen .wsdyn li.sheng) { color: #1D9E75; }
+.racine :global(.wushen .wsdyn li.ke) { color: #C0392B; }
+.racine :global(.wushen .wsdyn li.aucune) { color: #888780; }
 .racine :global(.fpuce.react) { background: #e3eefc; color: #1c3f8a; }
 .racine :global(.menu.react > button) { color: #1c3f8a; border-color: #c4d6f0; }
 .racine :global(.menu.react.ouvert > button) { background: #1c3f8a; color: #fff; }

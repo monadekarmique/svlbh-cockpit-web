@@ -76,11 +76,45 @@ export function libelleListe(n: number | string, k: string): string {
   return l?.items.find((i) => i.value === v)?.label ?? v;
 }
 /** Lectures à lire sous un numéro (ex. 102 Fallopian tubes : fibromes) — texte seul, rien à cocher. */
-export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] };
+export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "wushen" };
+/** Les Cinq Esprits (五神) — fiches du socle, mot pour mot. */
+export type Esprit = {
+  id: string; niveau: number; name: string; zh: string; organ: string; element: string; color: string;
+  emotion: string; virtue: string; sense: string; tissue: string; season: string; sound: string;
+  psyche: string; pathologie: string; guAssoc: string; fragmentRisk: string;
+};
+export type WuShen = { titre: string; sous: string; ordre_defaut: string[]; esprits: Esprit[]; sheng: Record<string, string>; ke: Record<string, string>; legende: string };
 /** Un terme souligné dans une lecture : un clic ouvre une fenêtre de choix (ex. Fréquences vibratoires → animaux totems). */
 export type TermeLecture = { id: string; terme: string; titre: string; multiple: boolean; source: string; groupes: { titre: string; items: ItemListe[] }[] };
-export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[] };
+export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[]; wushen?: WuShen };
 export let LECTURES: Record<string, Lecture[]> = {};
+export const wuShenDe = (n: number | string): WuShen | undefined => (LECTURES[n] ?? []).find((l) => l.wushen)?.wushen;
+/** L'ordre de l'arborescence Wu Shen d'un numéro : celui de la séance, sinon l'ordre par défaut. */
+export function ordreWuShen(e: Etat, n: number | string): string[] {
+  return e.wushen[n] ?? wuShenDe(n)?.ordre_defaut ?? [];
+}
+/** Monter (−1) ou descendre (+1) un esprit ; revenu à l'ordre par défaut, la séance l'oublie. */
+export function deplacerEsprit(e: Etat, n: number, i: number, sens: -1 | 1): Etat {
+  const o = [...ordreWuShen(e, n)];
+  const j = i + sens;
+  if (j < 0 || j >= o.length) return e;
+  [o[i], o[j]] = [o[j], o[i]];
+  const w = { ...e.wushen };
+  if (o.join() === (wuShenDe(n)?.ordre_defaut ?? []).join()) delete w[n]; else w[n] = o;
+  return { ...e, wushen: w };
+}
+/** La relation Wu Xing entre deux esprits voisins — mêmes phrases que l'app (WuShenSection.relation). */
+export function relationWuXing(w: WuShen, a: Esprit, b: Esprit): { texte: string; genre: "sheng" | "ke" | "aucune" } {
+  if (w.sheng[a.element] === b.element) return { texte: `${a.name} (${a.element}) génère 生 → ${b.name} (${b.element})`, genre: "sheng" };
+  if (w.ke[a.element] === b.element) return { texte: `${a.name} (${a.element}) contrôle 剋 ⊳ ${b.name} (${b.element})`, genre: "ke" };
+  if (w.sheng[b.element] === a.element) return { texte: `${a.name} (${a.element}) est nourri par ${b.name} (${b.element})`, genre: "sheng" };
+  if (w.ke[b.element] === a.element) return { texte: `${a.name} (${a.element}) est contrôlé par ${b.name} (${b.element})`, genre: "ke" };
+  return { texte: `${a.name} → ${b.name} : pas de relation Sheng/Ke directe`, genre: "aucune" };
+}
+export function dynamiqueWuXing(w: WuShen, ordre: string[]) {
+  const s = ordre.map((id) => w.esprits.find((x) => x.id === id)).filter((x): x is Esprit => !!x);
+  return s.slice(1).map((b, i) => relationWuXing(w, s[i], b));
+}
 export const cleTerme = (n: number | string, id: string) => `${n}|${id}`;
 export function termeDe(n: number | string, id: string): TermeLecture | undefined {
   return (LECTURES[n] ?? []).flatMap((l) => l.termes ?? []).find((x) => x.id === id);
@@ -160,6 +194,7 @@ export type Etat = {
   pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
   listes: Record<string, string[]>; // listes cochées par numéro (clés « id|value »)
   termes: Record<string, string[]>; // choix faits sous un terme souligné d'une lecture (clé « n|id »)
+  wushen: Record<string, string[]>; // ordre des Cinq Esprits choisi en séance, par numéro (absent = ordre par défaut)
   voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
   choix1: Record<string, string>;
   disemb: boolean;
@@ -169,7 +204,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -202,7 +237,7 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.voie).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !Object.keys(e.voie).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
@@ -240,6 +275,13 @@ export function releve(e: Etat): string {
       const pris = v.filter((k) => k.startsWith(`${l.id}|`));
       if (pris.length) L.push(`${l.titre} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${pris.map((k) => libelleListe(n, k)).join(" ; ")}`);
     });
+  });
+  Object.entries(e.wushen).forEach(([n, o]) => {
+    const w = wuShenDe(n);
+    if (!w) return;
+    const nom = (id: string) => { const s = w.esprits.find((x) => x.id === id); return s ? `N${s.niveau} ${s.zh} ${s.name}` : id; };
+    L.push(`Wu Shen — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${o.map(nom).join(" › ")}`);
+    dynamiqueWuXing(w, o).forEach((r) => L.push(`  ${r.texte}`));
   });
   Object.entries(e.termes).forEach(([k, v]) => {
     const [n, id] = k.split("|");

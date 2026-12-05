@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LECTURES, LISTES, choisirTerme, cleTerme, decouper, libelleTerme, type Lecture, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, LECTURES, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -83,10 +83,61 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
           <h3>{texte(s.titre)}</h3>
           {s.blocs.map((b, i) => (b.type === "ul"
             ? <ul key={i}>{b.items.map((x) => <li key={x}>{texte(x)}</li>)}</ul>
+            : b.type === "wushen" ? (l.wushen ? <ArbreWuShen key={i} n={n} w={l.wushen} e={e} setE={setE} /> : null)
             : b.type === "h4" ? <h4 key={i}>{texte(b.text)}</h4> : <p key={i}>{texte(b.text)}</p>))}
         </section>
       ))}
       <div className="sourceliste">{l.source}</div>
+    </div>
+  );
+}
+
+/** Wu Shen interactif, comme le Décodage de la Palette de Lumière : arborescence réordonnable, esprits dépliables, dynamique Wu Xing. */
+function ArbreWuShen({ n, w, e, setE }: { n: number; w: WuShen; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
+  const [ouverts, setOuverts] = useState<string[]>([]);
+  const ordre = ordreWuShen(e, n);
+  const esprit = (id: string) => w.esprits.find((x) => x.id === id)!;
+  const basculer = (id: string) => setOuverts((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+  return (
+    <div className="wushen">
+      <div className="wstitre">{w.titre}</div>
+      <div className="wssous">{w.sous}</div>
+      <div className="wsh">Arborescence hiérarchique</div>
+      <div className="wschemin">{ordre.map((id, i) => { const s = esprit(id); return (
+        <span key={id}><b className="wsn" style={{ background: s.color }}>N{s.niveau}</b> {s.zh} {s.name}{i < ordre.length - 1 && <i> › </i>}</span>
+      ); })}</div>
+      {ordre.map((id, i) => {
+        const s = esprit(id);
+        const ouvert = ouverts.includes(id);
+        return (
+          <div key={id} className={`wsrang ${ouvert ? "ouvert" : ""}`} style={{ borderColor: s.color + "55", background: ouvert ? s.color + "12" : undefined }}>
+            <div className="wstete">
+              <b className="wsn" style={{ background: s.color }}>N{s.niveau}</b>
+              <button type="button" className="wsnom" style={{ color: s.color }} onClick={() => basculer(id)}>{s.zh} {s.name} <span>{s.organ}</span></button>
+              <button type="button" className="wsbt" title={ouvert ? "Replier" : "Déplier"} onClick={() => basculer(id)}>{ouvert ? "▴" : "▾"}</button>
+              <button type="button" className="wsbt" title="Monter" disabled={i === 0} onClick={() => setE((x) => deplacerEsprit(x, n, i, -1))}>↑</button>
+              <button type="button" className="wsbt" title="Descendre" disabled={i === ordre.length - 1} onClick={() => setE((x) => deplacerEsprit(x, n, i, 1))}>↓</button>
+            </div>
+            {ouvert && (
+              <div className="wscorps">
+                <div className="wsgrille">
+                  {([["Émotion", s.emotion], ["Vertu", s.virtue], ["Sens", s.sense], ["Tissu", s.tissue], ["Saison", s.season], ["Son", s.sound]] as const).map(([k, v]) => (
+                    <div key={k}><small style={{ color: s.color }}>{k}</small>{v}</div>
+                  ))}
+                </div>
+                <p>{s.psyche}</p>
+                <div className="wsligne"><small style={{ color: s.color }}>Pathologie</small><em>{s.pathologie}</em></div>
+                <div className="wsligne"><small style={{ color: "#9B2D3A" }}>Gui 鬼 associés</small>{s.guAssoc}</div>
+                <div className="wsligne"><small style={{ color: "#C77800" }}>Risque de fragment</small><em>{s.fragmentRisk}</em></div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div className="wsh dyn">Dynamique Wu Xing (五行)</div>
+      <div className="wssous">Selon l&apos;ordre de l&apos;arborescence (réordonne avec ↑ ↓) :</div>
+      <ul className="wsdyn">{dynamiqueWuXing(w, ordre).map((r) => <li key={r.texte} className={r.genre}>{r.texte}</li>)}</ul>
+      <div className="wssous">{w.legende}</div>
     </div>
   );
 }
