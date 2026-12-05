@@ -156,6 +156,21 @@
 .racine :global(.panneau.lecture .gradlymph .gfenetre small) { color: #888; }
 .racine :global(.panneau.lecture .gradlymph .gbarre) { height: 22px; border-radius: 6px; margin-top: 8px; border: 1px solid #0001; }
 .racine :global(.panneau.lecture .gradlymph .gpas) { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 11px; color: #555; font-family: ui-monospace, monospace; }
+.racine :global(.carte.pierres h2 .volet) { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.racine :global(.carte.pierres h2 .volet span) { font-size: 12px; color: #889; width: 12px; }
+.racine :global(.carte.pierres.fermee .pchar) { margin-bottom: 2px; }
+.racine :global(.carte.pierres .pchoisies) { font-size: 12px; color: #6b2450; }
+.racine :global(.panneau.lecture .livre .ltrad) { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; margin: -4px 0 0; pointer-events: none; }
+.racine :global(.panneau.lecture .livre .ltrad button) { pointer-events: auto; font-size: 12px; border: 1px solid #b9739a; color: #6b2450; background: #fff; border-radius: 14px; padding: 3px 10px; cursor: pointer; box-shadow: 0 1px 3px #0001; }
+.racine :global(.panneau.lecture .livre .ltrad button.pris) { background: #6b2450; color: #fff; }
+.racine :global(.panneau.lecture .livre .lchap) { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0 10px; }
+.racine :global(.panneau.lecture .livre .lchap button) { min-width: 30px; padding: 2px 4px; font-size: 11px; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; }
+.racine :global(.panneau.lecture .livre .lchap button.pris) { background: #6b2450; color: #fff; border-color: #6b2450; }
+.racine :global(.panneau.lecture .livre .lchap button.absent) { color: #bbb; }
+.racine :global(.panneau.lecture .livre p small) { color: #b9739a; font-weight: 600; margin-right: 3px; }
+.racine :global(.panneau.lecture .livre .lnav) { display: flex; justify-content: space-between; margin: 8px 0; }
+.racine :global(.panneau.lecture .livre .lnav button) { font-size: 12px; border: 1px solid #e2cfdc; background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.racine :global(.panneau.lecture .livre .lnav button:disabled) { opacity: .4; cursor: default; }
 .racine :global(.carte.pierres .pchar) { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
 .racine :global(.carte.pierres .pchar span) { color: #999; }
 .racine :global(.carte.pierres .pgrille) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

@@ -91,7 +91,7 @@ export type Esprit = {
 export type WuShen = { titre: string; sous: string; ordre_defaut: string[]; esprits: Esprit[]; sheng: Record<string, string>; ke: Record<string, string>; legende: string };
 /** Un terme souligné dans une lecture : un clic ouvre une fenêtre de choix (ex. Fréquences vibratoires → animaux totems). */
 export type TermeLecture = { id: string; terme: string; releve?: string; titre: string; multiple: boolean; source: string; groupes: { titre: string; items: ItemListe[] }[] };
-export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[]; wushen?: WuShen };
+export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[]; wushen?: WuShen; livre?: string };
 export let LECTURES: Record<string, Lecture[]> = {};
 export const wuShenDe = (n: number | string): WuShen | undefined => (LECTURES[n] ?? []).find((l) => l.wushen)?.wushen;
 /** L'ordre de l'arborescence Wu Shen d'un numéro : celui de la séance, sinon l'ordre par défaut. */

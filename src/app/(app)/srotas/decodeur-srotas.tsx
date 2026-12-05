@@ -82,6 +82,7 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
         </div>
       )}
       <p className="intro">{texte(l.intro)}</p>
+      {l.livre && <LivreTexte id={l.livre} />}
       {l.sections.map((s) => (
         <section key={s.titre}>
           <h3>{texte(s.titre)}</h3>
@@ -98,6 +99,72 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
 }
 
 /** Wu Shen interactif, comme le Décodage de la Palette de Lumière : arborescence réordonnable, esprits dépliables, dynamique Wu Xing. */
+/** Traduction automatique Google du texte d'un livre (Patrick 05.12 : « dans le coin haut droit la traduction
+ *  automatique en français - google trad »). Seul le texte du livre est envoyé à Google : le reste de la page
+ *  porte translate="no". Le script de Google n'est chargé qu'au premier clic. */
+type FenetreGoogle = Window & { google?: { translate?: { TranslateElement: new (o: object, id: string) => unknown } }; srotasTraductionPrete?: () => void };
+function combo(): HTMLSelectElement | null { return document.querySelector("select.goog-te-combo"); }
+let francaisVoulu = false; // dernier choix fait : le second ordre différé suit ce choix, pas celui du clic d'origine
+function traduire(fr: boolean) {
+  francaisVoulu = fr;
+  // Toute la page (titre compris) reste hors traduction, dans les deux sens : seul le texte du livre porte translate="yes".
+  // Sans cela, « Texte original » (retour à l'anglais) traduisait en anglais l'écran français (mesuré le 05.12).
+  document.documentElement.setAttribute("translate", "no");
+  const go = () => { const c = combo(); if (!c) return false; c.value = francaisVoulu ? "fr" : "en"; c.dispatchEvent(new Event("change")); return true; };
+  if (go()) return;
+  const w = window as FenetreGoogle;
+  w.srotasTraductionPrete = () => {
+    new w.google!.translate!.TranslateElement({ pageLanguage: "en", autoDisplay: false }, "srotas-google-traduction");
+    // Le menu de Google paraît avant d'être prêt : on redonne l'ordre une seconde fois (premier clic sans effet, mesuré le 05.12).
+    let n = 0; const t = setInterval(() => { if (go() || ++n > 40) { clearInterval(t); setTimeout(go, 1200); } }, 150);
+  };
+  if (!document.getElementById("srotas-google-script")) {
+    const s = document.createElement("script");
+    s.id = "srotas-google-script";
+    s.src = "https://translate.google.com/translate_a/element.js?cb=srotasTraductionPrete";
+    document.body.appendChild(s);
+  }
+}
+
+type Livre = { titre: string; traduction: string; source: string; chapitres: { no: string; absent?: boolean; versets: { v: string; t: string }[] }[] };
+
+/** Un livre entier sous un numéro (12 Energy : le Livre d'Enoch) — chargé seulement à l'ouverture. */
+function LivreTexte({ id }: { id: string }) {
+  const [livre, setLivre] = useState<Livre | null>(null);
+  const [i, setI] = useState(0);
+  const [fr, setFr] = useState(false);
+  useEffect(() => { if (!fr) return; traduire(true); return () => traduire(false); }, [fr]);
+  useEffect(() => {
+    if (id === "enoch") import("@/lib/srotas/livres/enoch-laurence-1883.json").then((m) => setLivre(m.default as Livre));
+  }, [id]);
+  if (!livre) return <div className="vide">Chargement du livre…</div>;
+  const c = livre.chapitres[i];
+  return (
+    <div className="livre">
+      <div className="ltrad">
+        <button type="button" className={fr ? "pris" : ""} onClick={() => setFr(!fr)} title="Traduction automatique par Google : seul le texte du livre lui est envoyé">
+          {fr ? "Texte original (anglais)" : "Traduire en français · Google"}</button>
+        <div id="srotas-google-traduction" style={{ display: "none" }} />
+        <style>{`.goog-te-banner-frame,body>.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}body{top:0!important}`}</style>
+      </div>
+      <div className="lchap">
+        {livre.chapitres.map((x, k) => (
+          <button type="button" key={x.no + k} className={k === i ? "pris" : x.absent ? "absent" : ""} onClick={() => setI(k)} title={x.absent ? `(No Chapter ${x.no})` : `Chapter ${x.no}`}>{x.no}</button>
+        ))}
+      </div>
+      <div key={c.no + i} translate="yes" lang="en">
+        <h4>Enoch Chapter {c.no}</h4>
+        {c.absent ? <p className="vide">(No Chapter {c.no})</p> : c.versets.map((v) => <p key={v.v}><small translate="no">{v.v}</small> {v.t}</p>)}
+      </div>
+      <div className="lnav">
+        <button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>‹ Chapitre précédent</button>
+        <button type="button" disabled={i === livre.chapitres.length - 1} onClick={() => setI(i + 1)}>Chapitre suivant ›</button>
+      </div>
+      <div className="sourceliste">{livre.source}</div>
+    </div>
+  );
+}
+
 /** Libération lymphatique : une clé du soin matinal, puis son gradient linéaire OKHSL vers la complémentaire. */
 function GradientLymph({ n, b, e, setE }: { n: number; b: BlocGradient; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
   const k = `${n}|${b.id}`;
@@ -262,6 +329,9 @@ function Decodeur() {
   const [e, setE] = useState<Etat>(charger);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [pierreVue, setPierreVue] = useState<string | null>(null);
+  // Volet Pierres replié ou ouvert : gardé dans ce navigateur, hors de la séance (Patrick 05.12).
+  const [pierresFermees, setPierresFermees] = useState(() => localStorage.getItem(CLE + "-pierres-fermees") === "1");
+  useEffect(() => { localStorage.setItem(CLE + "-pierres-fermees", pierresFermees ? "1" : "0"); }, [pierresFermees]);
   const [saisie, setSaisie] = useState("");
   const [razArme, setRazArme] = useState(false);
   const [copie, setCopie] = useState(false);
@@ -494,11 +564,13 @@ function Decodeur() {
         {/* ── Ce qui bloque, srotas touchés, ponts, relevé ── (ds-cote : transparent en grand écran, une seule colonne collante en dessous de 1728 px) */}
         <div className="ds-cote">
         <div className="ds-colonne">
-          <div className="carte pierres">
-            <h2>Pierres</h2>
+          <div className={`carte pierres ${pierresFermees ? "fermee" : ""}`}>
+            <h2><button type="button" className="volet" onClick={() => setPierresFermees((x) => !x)} title={pierresFermees ? "Ouvrir le volet" : "Fermer le volet"}>
+              <span>{pierresFermees ? "▸" : "▾"}</span> Pierres</button></h2>
             {(() => { const c = charge(e); return (
               <div className="pchar"><b style={{ color: c.couleur }}>{c.texte}</b><span>{e.pierres.length} sélectionnée(s)</span></div>
             ); })()}
+            {pierresFermees ? (e.pierres.length > 0 && <div className="pchoisies">{e.pierres.map((id) => PIERRES.find((p) => p.id === id)?.nom).filter(Boolean).join(" · ")}</div>) : (
             <div className="pgrille">
               {PIERRES.map((p) => {
                 const pris = e.pierres.includes(p.id);
@@ -516,7 +588,7 @@ function Decodeur() {
                   </div>
                 );
               })}
-            </div>
+            </div>)}
           </div>
 
           <div className="carte">

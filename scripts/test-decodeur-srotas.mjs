@@ -153,7 +153,13 @@ test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide
   assert.ok(l.sections[2].blocs.some((b) => b.type === "h4" && b.text.startsWith("CV15 Jiuwei")));
   assert.equal(l.sections[2].blocs.at(-1).type, "wushen", "Wu Shen interactif à la fin de la lecture MTC");
   assert.deepEqual(l.wushen.esprits.map((s) => s.name), ["Po", "Hun", "Shen", "Zhi", "Yi"]);
-  assert.deepEqual(Object.keys(D.LECTURES), ["37", "102"]);
+  assert.deepEqual(Object.keys(D.LECTURES), ["12", "37", "102"]);
+  assert.equal(D.LECTURES["12"][0].livre, "enoch", "12 Energy : Livre d'Enoch (Patrick 05.12)");
+  const enoch = JSON.parse(fs.readFileSync(new URL("../src/lib/srotas/livres/enoch-laurence-1883.json", import.meta.url), "utf8"));
+  assert.equal(enoch.chapitres.length, 107);
+  assert.equal(enoch.chapitres.reduce((a, c) => a + c.versets.length, 0), 1173);
+  assert.match(enoch.chapitres[0].versets[0].t, /^The word of the blessing of Enoch/);
+  assert.ok(enoch.chapitres.every((c) => c.versets.every((v) => !/ \(\d+\)/.test(v.t))), "pas de renvoi de note dans le texte");
   assert.equal(D.LECTURES["37"][0].titre, "L'allèle ApoE", "37 Arteriole/Venous junction : lecture ApoE (DeepSeek, 05.12)");
   assert.equal(D.PAR_NO[37].texte_source, "Arteriole/Venous junction");
   let e = D.choisirTerme(D.etatVide(), 37, "allele", "e2", true);
