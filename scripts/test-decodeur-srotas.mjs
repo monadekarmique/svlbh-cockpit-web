@@ -82,11 +82,13 @@ test("menus portés : Respiration (10 types, un seul), Body temperature, Emotion
   assert.deepEqual(D.BDE_TYPES, ["Angel", "Antichrist", "Great Adversary"]);
 });
 
-test("accès /srotas : ST6 + Anne seule (DEC Patrick 02.12)", async () => {
+test("accès /srotas : ST6 + Anne (DEC Patrick 02.12) + Giulia (DEC Patrick 05.12), et personne d'autre", async () => {
   const { peutVoirSrotas, SROTAS_OUVERT_A } = await import("../src/lib/srotas/acces.ts");
-  assert.equal(SROTAS_OUVERT_A.length, 1);
+  assert.equal(SROTAS_OUVERT_A.length, 2);
   assert.equal(peutVoirSrotas({ stx: "ST6", svlbh_id: "x" }), true);
   assert.equal(peutVoirSrotas({ stx: "ST5", svlbh_id: "57bd2f8e-53c5-49f8-a778-ed8c2cd75bcc" }), true);
+  assert.equal(peutVoirSrotas({ stx: "ST4", svlbh_id: "8f494efd-df0c-4f07-bbb1-8ff7a2a44892" }), true);
+  assert.equal(peutVoirSrotas({ stx: "ST4", svlbh_id: "autre" }), false);
   assert.equal(peutVoirSrotas({ stx: "ST5", svlbh_id: "autre" }), false);
   assert.equal(peutVoirSrotas({ stx: "ST4", svlbh_id: null }), false);
   assert.equal(peutVoirSrotas(null), false);
