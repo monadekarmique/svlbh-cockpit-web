@@ -45,14 +45,35 @@ export async function GET(request: NextRequest) {
     .eq("code", code)
     .is("consumed_at", null)
     .gt("expires_at", new Date().toISOString())
-    .select("access_token, refresh_token")
+    .select("access_token, refresh_token, mint_user_id")
     .maybeSingle();
 
-  if (!claimed?.access_token || !claimed?.refresh_token) return fail("invalid");
+  if (!claimed?.access_token) return fail("invalid");
+
+  // Session à part pour la WebView (05.12.2026, voir /api/self-view) : on vérifie le lien à usage unique ;
+  // la WebView reçoit sa PROPRE session et ne touche plus au jeton du natif. Format : otp:<hash>|<access natif>.
+  let accessNatif = claimed.access_token;
+  if (claimed.access_token.startsWith("otp:")) {
+    const [hash, repli] = claimed.access_token.slice(4).split("|");
+    accessNatif = repli ?? "";
+    const supabaseOtp = await createClient();
+    const { data: verifie, error: otpErr } = await supabaseOtp.auth.verifyOtp({
+      token_hash: hash,
+      type: "magiclink",
+    });
+    if (!otpErr && verifie?.user && (!claimed.mint_user_id || verifie.user.id === claimed.mint_user_id)) {
+      return NextResponse.redirect(`${ORIGIN}${next}`, { status: 303 });
+    }
+    console.error(
+      `web-enter repli : session à part refusée (${otpErr?.message ?? "utilisateur différent"}), jetons du natif`,
+    );
+  }
+
+  if (!accessNatif || !claimed.refresh_token) return fail("invalid");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.setSession({
-    access_token: claimed.access_token,
+    access_token: accessNatif,
     refresh_token: claimed.refresh_token,
   });
   if (error) return fail("session");
