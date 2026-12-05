@@ -188,10 +188,25 @@ test("102 : Wu Shen réordonnable, dynamique Wu Xing et relevé (capture iPad de
   assert.match(r, /Wu Shen — 102 Fallopian tubes \(Artava\) : N1 魄 Po › N3 神 Shen › N4 志 Zhi › N5 意 Yi › N2 魂 Hun/);
   assert.match(r, /  Po \(Métal\) est nourri par Shen|  Po \(Métal\) est contrôlé par Shen \(Feu\)/);
   assert.match(r, /  Zhi \(Eau\) est contrôlé par Yi \(Terre\)/);
+  assert.match(r, /  N3 神 Shen — Pathologie : Insomnie · anxiété · confusion · perte de la connexion à soi/, "la pathologie reste dans le relevé (Patrick 05.12)");
   assert.equal(D.deplacerEsprit(e, 102, 0, -1), e, "le premier ne monte pas");
   e = D.deplacerEsprit(e, 102, 4, -1); e = D.deplacerEsprit(e, 102, 3, -1); e = D.deplacerEsprit(e, 102, 2, -1);
   assert.deepEqual(e.wushen, {}, "revenu à l'ordre par défaut : rien dans la séance");
   assert.equal(D.releve(e), "");
+});
+
+test("Pierres de l'App Ancrage : 8 pierres, charge comme l'app, relevé (Patrick 05.12)", () => {
+  assert.deepEqual(D.PIERRES.map((p) => p.nom), ["Tourmaline noire", "Obsidienne noire", "Nuummite (3.5 Ga)", "Shungite élite I", "Aegyrine", "Apache Tears", "Labradorite", "Kyanite noire"]);
+  let e = D.etatVide();
+  assert.equal(D.charge(e).texte, "Charge modérée");
+  e = D.ajouterBlocages(e, [1, 2, 3, 4, 5, 6]);
+  assert.equal(D.charge(e).texte, "⚡️ Charge sévère — sélectionner 3+ pierres");
+  e = D.ajouterBlocages(e, [7, 8, 9, 10]);
+  assert.equal(D.charge(e).n, 10);
+  assert.match(D.charge(e).texte, /Charge critique/);
+  let f = { ...D.etatVide(), pierres: ["tourm"] };
+  assert.match(D.releve(f), /Pierres \(Charge modérée\) :\n  Tourmaline noire — Périmètre cabinet \+ sous la table · purification : Eau salée 12 h · Soleil 4 h/);
+  assert.equal(D.releve({ ...f, pierres: [] }), "");
 });
 
 test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", () => {

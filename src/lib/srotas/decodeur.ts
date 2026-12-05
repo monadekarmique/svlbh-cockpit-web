@@ -115,6 +115,16 @@ export function dynamiqueWuXing(w: WuShen, ordre: string[]) {
   const s = ordre.map((id) => w.esprits.find((x) => x.id === id)).filter((x): x is Esprit => !!x);
   return s.slice(1).map((b, i) => relationWuXing(w, s[i], b));
 }
+/** Les pierres de l'App Ancrage (pierresReference du socle) et la charge de la séance. */
+export type Pierre = { id: string; nom: string; latin: string; tags: string[]; role: string; placement: string; purification: string };
+export let PIERRES: Pierre[] = [];
+export let NIVEAUX_CHARGE: { des: number; texte: string; couleur: string }[] = [];
+/** Charge = numéros qui bloquent et ne sont pas libérés (l'app compte ses phrases non libérées). */
+export function charge(e: Etat): { n: number; texte: string; couleur: string } {
+  const n = e.ordre.filter((x) => !libere(e, x)).length;
+  const c = NIVEAUX_CHARGE.find((x) => n >= x.des) ?? { texte: "", couleur: "" };
+  return { n, texte: c.texte, couleur: c.couleur };
+}
 export const cleTerme = (n: number | string, id: string) => `${n}|${id}`;
 export function termeDe(n: number | string, id: string): TermeLecture | undefined {
   return (LECTURES[n] ?? []).flatMap((l) => l.termes ?? []).find((x) => x.id === id);
@@ -194,6 +204,7 @@ export type Etat = {
   pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
   listes: Record<string, string[]>; // listes cochées par numéro (clés « id|value »)
   termes: Record<string, string[]>; // choix faits sous un terme souligné d'une lecture (clé « n|id »)
+  pierres: string[];                // pierres choisies (ids de pierresReference)
   wushen: Record<string, string[]>; // ordre des Cinq Esprits choisi en séance, par numéro (absent = ordre par défaut)
   voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
   choix1: Record<string, string>;
@@ -204,7 +215,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -237,11 +248,15 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !Object.keys(e.voie).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !e.pierres.length && !Object.keys(e.voie).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
   if (e.consolidation) L.push(`Point de consolidation : ${e.consolidation}`);
+  if (e.pierres.length) {
+    L.push(`Pierres (${charge(e).texte}) :`);
+    e.pierres.forEach((id) => { const p = PIERRES.find((x) => x.id === id); if (p) L.push(`  ${p.nom} — ${p.placement} · purification : ${p.purification}`); });
+  }
   if (e.ordre.length) {
     L.push(`Ce qui bloque : ${e.ordre.join(", ")}`);
     e.ordre.forEach((n, i) => { const d = PAR_NO[n]; L.push(`  ${i + 1}. ${n} ${d.texte_source} — ${d.srotas} / ${COUCHES[d.couche_no]} (${d.code})`); });
@@ -281,6 +296,7 @@ export function releve(e: Etat): string {
     if (!w) return;
     const nom = (id: string) => { const s = w.esprits.find((x) => x.id === id); return s ? `N${s.niveau} ${s.zh} ${s.name}` : id; };
     L.push(`Wu Shen — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${o.map(nom).join(" › ")}`);
+    o.forEach((id) => { const s = w.esprits.find((x) => x.id === id); if (s) L.push(`  ${nom(id)} — Pathologie : ${s.pathologie}`); });
     dynamiqueWuXing(w, o).forEach((r) => L.push(`  ${r.texte}`));
   });
   Object.entries(e.termes).forEach(([k, v]) => {
@@ -387,6 +403,8 @@ export function installerSpec(spec: Spec): void {
   CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
   PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
   LISTES = spec.listes.sur as Record<string, Liste[]>;
+  PIERRES = spec.pierres.liste as Pierre[];
+  NIVEAUX_CHARGE = spec.pierres.charge.niveaux as { des: number; texte: string; couleur: string }[];
   LECTURES = spec.lectures.sur as Record<string, Lecture[]>;
   REACT_TITRE = spec.reactivations.titre as string;
   REACT_SUR = spec.reactivations.sur as string[];

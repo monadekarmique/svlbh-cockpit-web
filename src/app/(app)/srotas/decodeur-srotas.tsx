@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LECTURES, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, LECTURES, PIERRES, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -209,6 +209,7 @@ export function DecodeurSrotas({ spec }: { spec: Spec }) {
 function Decodeur() {
   const [e, setE] = useState<Etat>(charger);
   const [ouvert, setOuvert] = useState<string | null>(null);
+  const [pierreVue, setPierreVue] = useState<string | null>(null);
   const [saisie, setSaisie] = useState("");
   const [razArme, setRazArme] = useState(false);
   const [copie, setCopie] = useState(false);
@@ -441,6 +442,31 @@ function Decodeur() {
         {/* ── Ce qui bloque, srotas touchés, ponts, relevé ── (ds-cote : transparent en grand écran, une seule colonne collante en dessous de 1728 px) */}
         <div className="ds-cote">
         <div className="ds-colonne">
+          <div className="carte pierres">
+            <h2>Pierres</h2>
+            {(() => { const c = charge(e); return (
+              <div className="pchar"><b style={{ color: c.couleur }}>{c.texte}</b><span>{e.pierres.length} sélectionnée(s)</span></div>
+            ); })()}
+            <div className="pgrille">
+              {PIERRES.map((p) => {
+                const pris = e.pierres.includes(p.id);
+                const vu = pierreVue === p.id;
+                return (
+                  <div key={p.id} className={`pierre ${pris ? "prise" : ""}`}>
+                    <div className="pt">
+                      <button type="button" className="pinfo" title="Placement et purification" onClick={() => setPierreVue(vu ? null : p.id)}>?</button>
+                      <b>{p.nom}</b>
+                      <button type="button" className="pplus" title={pris ? "Retirer" : "Choisir"}
+                        onClick={() => setE((x) => ({ ...x, pierres: pris ? x.pierres.filter((y) => y !== p.id) : [...x.pierres, p.id] }))}>{pris ? "✓" : "+"}</button>
+                    </div>
+                    <div className="prole">{p.role}</div>
+                    {vu && <div className="pdet"><i>{p.latin}</i><br />Placement : {p.placement}<br />Purification : {p.purification}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="carte">
             <h2>Ce qui bloque, dans l&apos;ordre</h2>
             {e.ordre.length ? e.ordre.map((n, i) => {
