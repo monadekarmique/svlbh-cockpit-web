@@ -240,3 +240,72 @@
 .racine :global(.panneau.hz .hzlien:hover) { background: #eef2fd; }
 .racine :global(.panneau.hz .hzlien b) { display: block; font-size: 14px; }
 .racine :global(.panneau.hz .hzlien span) { display: block; font-size: 12px; color: #667; }
+
+/* ── Écran d'au moins 13 pouces, au doigt — Patrick, 05.12.2026 : « si l'une de mes apprenantes l'utilise sur
+   autre chose que sur un iPad 13 pouces ça devrait lui proposer d'utiliser un écran minimum de 13 pouces mais ça
+   sous-entend aussi que l'affichage de la page srotas doit être optimisé pour l'utiliser facilement sur 13 pouces ».
+   Rien ici ne touche l'affichage à la souris sur un grand écran : tout est sous (pointer: coarse), sous
+   (hover: none), ou sous une largeur que seul un écran étroit atteint. ── */
+.racine :global(.ds-petit) { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: #fff6da; color: #5a4300; border: 1px solid #ecd58a; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; font-size: 15px; line-height: 1.4; }
+.racine :global(.ds-petit p) { margin: 0; flex: 1 1 260px; }
+.racine :global(.ds-petit button) { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 0; background: #5a4300; color: #fff; font-size: 15px; cursor: pointer; }
+.racine :global(.ds-paysage) { display: none; background: #eef1ff; color: #1c3f8a; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; font-size: 15px; }
+/* Écran étroit (iPad 13 pouces tenu debout : 1 024 à 1 032 px) : le tableau prend toute la largeur, les cartes
+   passent dessous. Avant, la colonne de droite sortait de l'écran et la page défilait de côté. */
+@media (max-width: 1150px) {
+  .racine :global(.ds-grille) { grid-template-columns: minmax(0, 1fr); }
+  .racine :global(.ds-cote) { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: start; }
+}
+/* Une fenêtre de choix ne dépasse jamais la largeur de l'écran. */
+@media (max-width: 1400px) {
+  .racine :global(.panneau) { max-width: calc(100vw - 48px); }
+}
+/* Au doigt, le survol reste collé à la dernière ligne touchée : elle paraissait surlignée sans être choisie. */
+@media (hover: none) {
+  .racine :global(.it:hover), .racine :global(.solit:hover), .racine :global(.panneau.hz .hzlien:hover), .racine :global(.panneau.lecture .gradlymph .gfenetre button:hover) { background: none; }
+  .racine :global(.ponttab tbody tr:not(.pris):hover td) { background: inherit; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .racine :global(.ds-paysage) { display: block; }
+}
+/* Au doigt : une ligne du tableau fait 32 px de haut (23 avant), un menu 32 (19 avant), les petits boutons
+   34 à 38 (16 pour le « ? » des pierres, 22 pour leur « + »). Le texte garde sa taille : le tableau reste dense. */
+@media (pointer: coarse) {
+  .racine :global(.it), .racine :global(.solit), .racine :global(.menu > button), .racine :global(.ds-entete select), .racine :global(.ds-entete input), .racine :global(.ds-raz), .racine :global(.choix1 select), .racine :global(.bde select), .racine :global(.compose select), .racine :global(.compose button), .racine :global(.fermer), .racine :global(.copier), .racine :global(.bde .rouvrir), .racine :global(.bde .x), .racine :global(.voiepose .x), .racine :global(.puce), .racine :global(.interr) { box-sizing: border-box; }
+  .racine :global(.ds-entete select), .racine :global(.ds-entete input), .racine :global(.ds-entete .menu.hz > button), .racine :global(.ds-raz) { min-height: 40px; font-size: 16px; }
+  .racine :global(.it) { min-height: 32px; align-items: center; padding: 4px 6px; }
+  .racine :global(.menu) { margin-bottom: 6px; }
+  .racine :global(.menu > button) { min-height: 32px; padding: 4px 12px; font-size: 13px; border-radius: 12px; text-align: left; }
+  .racine :global(.choix1 select), .racine :global(.bde select), .racine :global(.compose select), .racine :global(.compose button) { min-height: 34px; font-size: 14px; padding: 4px 10px; }
+  .racine :global(.interr) { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+  .racine :global(.panneau label) { padding: 7px 0; font-size: 15px; }
+  .racine :global(.panneau input[type="checkbox"]), .racine :global(.panneau input[type="radio"]) { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+  .racine :global(.fermer) { min-height: 44px; font-size: 15px; }
+  .racine :global(.puce) { min-height: 32px; padding: 6px 12px; font-size: 13px; margin: 4px 5px 0 0; }
+  .racine :global(.bde .x), .racine :global(.voiepose .x) { min-width: 36px; min-height: 36px; font-size: 18px; }
+  .racine :global(.bde .rouvrir), .racine :global(.copier) { min-height: 36px; padding: 6px 14px; font-size: 14px; }
+  .racine :global(.carte.pierres .pgrille) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .racine :global(.carte.pierres .pt) { gap: 8px; }
+  .racine :global(.carte.pierres .pinfo) { width: 34px; height: 34px; font-size: 15px; border-radius: 8px; flex: none; }
+  .racine :global(.carte.pierres .pplus) { width: 36px; height: 36px; font-size: 18px; flex: none; }
+  .racine :global(.carte.pierres h2 .volet) { min-height: 36px; }
+  .racine :global(.wushen .wsbt) { width: 38px; height: 38px; }
+  .racine :global(.wushen .wsnom) { padding: 8px 0; }
+  .racine :global(.solit) { min-height: 32px; align-items: center; }
+  .racine :global(.ponttab td), .racine :global(.ponttab th) { padding: 8px 7px; }
+  .racine :global(.panneau.lecture .livre .lchap button) { min-width: 40px; min-height: 36px; font-size: 13px; }
+  .racine :global(.panneau.lecture .livre .lnav button), .racine :global(.panneau.lecture .livre .ltrad button) { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+  .racine :global(.panneau.lecture .gradlymph .gfenetre button) { padding: 9px 8px; }
+  .racine :global(.panneau.lecture .gradlymph .gretirer) { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+  .racine :global(.panneau.hz .hzlien) { padding: 12px 10px; }
+}
+/* iPad 13 pouces couché (1 366 à 1 376 px) : le tableau prend la place qui reste, les cartes une colonne de 372 px.
+   En dessous de 1 300 px au doigt (iPad 11 pouces couché), le tableau et les cartes ne tiennent plus côte à côte :
+   on les empile, comme sur un écran étroit, plutôt que de laisser les cartes recouvrir la quatrième colonne. */
+@media (pointer: coarse) and (min-width: 1300px) and (max-width: 1727px) {
+  .racine :global(.ds-grille) { grid-template-columns: minmax(min-content, 1fr) 372px; }
+}
+@media (pointer: coarse) and (max-width: 1299px) {
+  .racine :global(.ds-grille) { grid-template-columns: minmax(0, 1fr); }
+  .racine :global(.ds-cote) { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: start; }
+}

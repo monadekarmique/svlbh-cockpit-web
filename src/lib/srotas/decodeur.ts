@@ -427,3 +427,14 @@ export function installerSpec(spec: Spec): void {
   PAR_NO = Object.fromEntries(DONNEES.map((d) => [d.numero, d]));
   installee = spec;
 }
+
+// ── Taille d'écran (Patrick, 05.12.2026) ──
+// Le décodeur est fait pour un écran d'au moins 13 pouces. Le navigateur ne connaît pas la diagonale : il donne
+// l'écran en points. Un iPad 13 pouces fait 1 366 ou 1 376 points sur son grand côté, un iPad 11 pouces 1 180 à
+// 1 210, un portable de 13 pouces 1 440 et plus. Le seuil se place entre les deux familles.
+export const GRAND_COTE_MIN = 1300;
+/** Vrai quand l'écran (pas la fenêtre) est plus petit qu'un 13 pouces ; une mesure absente ne propose rien. */
+export function ecranSousTreizePouces(largeur: number, hauteur: number): boolean {
+  if (!Number.isFinite(largeur) || !Number.isFinite(hauteur) || largeur <= 0 || hauteur <= 0) return false;
+  return Math.max(largeur, hauteur) < GRAND_COTE_MIN;
+}

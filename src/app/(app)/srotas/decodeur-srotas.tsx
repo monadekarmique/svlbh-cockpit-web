@@ -14,6 +14,7 @@ import {
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
+  ecranSousTreizePouces,
 } from "@/lib/srotas/decodeur";
 
 import { chargerCles } from "@/lib/srotas/cles-soin-matinal";
@@ -333,6 +334,9 @@ function Decodeur() {
   const [pierresFermees, setPierresFermees] = useState(() => localStorage.getItem(CLE + "-pierres-fermees") === "1");
   useEffect(() => { localStorage.setItem(CLE + "-pierres-fermees", pierresFermees ? "1" : "0"); }, [pierresFermees]);
   const [saisie, setSaisie] = useState("");
+  // Écran plus petit qu'un 13 pouces : on le dit, et on laisse continuer (Patrick, 05.12). Le choix vaut pour la visite.
+  const [petitEcran, setPetitEcran] = useState(() => ecranSousTreizePouces(window.screen.width, window.screen.height)
+    && sessionStorage.getItem(CLE + "-petit-ecran-vu") !== "1");
   const [razArme, setRazArme] = useState(false);
   const [copie, setCopie] = useState(false);
   const razTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -381,6 +385,13 @@ function Decodeur() {
 
   return (
     <div className={styles.racine}>
+      {petitEcran && (
+        <div className="ds-petit" role="status">
+          <p><b>Cet écran est petit pour le décodeur.</b> Il est fait pour un écran d&apos;au moins 13 pouces : un iPad 13 pouces ou un ordinateur. Ici, le tableau sera serré.</p>
+          <button type="button" onClick={() => { sessionStorage.setItem(CLE + "-petit-ecran-vu", "1"); setPetitEcran(false); }}>Continuer sur cet écran</button>
+        </div>
+      )}
+      <div className="ds-paysage">Tourne l&apos;iPad en paysage : le tableau et les cartes tiennent côte à côte.</div>
       <div className="ds-entete">
         <h1>Décodeur des srotas</h1>
         <div><label>Point d&apos;arrivée</label>

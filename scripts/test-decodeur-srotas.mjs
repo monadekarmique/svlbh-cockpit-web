@@ -273,3 +273,23 @@ test("OKHSL : aller-retour hex ⇄ OKHSL et gradient vers la complémentaire (37
   const h0 = O.okhslDepuisHex(g[0]).h, h8 = O.okhslDepuisHex(g[8]).h;
   assert.ok(Math.abs(((h8 - h0 + 360) % 360) - 180) < 2, `complémentaire : ${h0} → ${h8}`);
 });
+
+test("écran : l'avis « au moins 13 pouces » se propose sous un grand côté de 1 300 points (Patrick 05.12)", () => {
+  // Écrans de 13 pouces et plus : rien à proposer. (largeur, hauteur) en points, tels que le navigateur les donne.
+  for (const [l, h] of [[1032, 1376], [1376, 1032], [1024, 1366], [1470, 956], [1440, 900], [1728, 1117], [2560, 1440]])
+    assert.equal(D.ecranSousTreizePouces(l, h), false, `${l}×${h}`);
+  // iPad 11 pouces, iPad 10,9 pouces, iPad mini, iPhone : on propose un écran plus grand.
+  for (const [l, h] of [[834, 1210], [1210, 834], [820, 1180], [744, 1133], [393, 852]])
+    assert.equal(D.ecranSousTreizePouces(l, h), true, `${l}×${h}`);
+  // Une mesure absente ou absurde ne propose rien : l'avis ne s'affiche pas à tort.
+  for (const [l, h] of [[0, 0], [NaN, 800], [-1, 900], [undefined, undefined]])
+    assert.equal(D.ecranSousTreizePouces(l, h), false, `${l}×${h}`);
+  // La page ne grossit ce qui se touche que sous (pointer: coarse) : la souris sur grand écran ne change pas.
+  const css = fs.readFileSync(new URL("../src/app/(app)/srotas/decodeur-srotas.module.css", import.meta.url), "utf8");
+  const apres = css.slice(css.indexOf("Écran d'au moins 13 pouces"));
+  assert.ok(apres.length > 500 && css.indexOf("Écran d'au moins 13 pouces") > 0);
+  const horsMedia = apres.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const selecteurs = [...horsMedia.matchAll(/:global\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(selecteurs.length > 0);
+  assert.deepEqual(selecteurs.filter((s) => !/^\.ds-(petit|paysage)\b/.test(s)), [], "hors @media, seules les deux bandes nouvelles ont une règle");
+});
