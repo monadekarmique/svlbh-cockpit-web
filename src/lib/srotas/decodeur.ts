@@ -63,6 +63,18 @@ export const LIENS_110HZ: { url: string; titre: string; sous: string }[] = [
 export let CHARTE_EMOTIONS: RangEmotion[] = [];
 /** Programmes négatifs (PN) proposés sur un numéro — libellés du catalogue du socle. */
 export let PN: Record<string, { value: string; label: string; category: string }[]> = {};
+/** Listes à cocher par numéro (Abondance Phase VIII, AOC impermanents, Auto-Soin…) — Patrick 05.12.2026.
+ *  Une coche se garde sous « id|value » : deux listes d'un même numéro ne se mélangent pas. */
+export type ItemListe = { value: string; label: string; description?: string };
+export type Liste = { id: string; titre: string; source: string; items: ItemListe[] };
+export let LISTES: Record<string, Liste[]> = {};
+export const cleListe = (id: string, value: string) => `${id}|${value}`;
+export function libelleListe(n: number | string, k: string): string {
+  const [id, ...r] = k.split("|");
+  const v = r.join("|");
+  const l = (LISTES[n] ?? []).find((x) => x.id === id);
+  return l?.items.find((i) => i.value === v)?.label ?? v;
+}
 /** Réactivation des fréquences bloquées (onglet Ma voie de Désancrage) : sur quels numéros, et les
  *  réactivations individuelles publiées (lues en base le 04.12.2026). Âme = une réactivation ;
  *  Sur-Âme = un croisement A × B ; Monade = un croisement de croisements (A × B) × (C × D). */
@@ -115,6 +127,7 @@ export type Etat = {
   emos: Record<string, string[]>;
   freqs: Record<string, string[]>;
   pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
+  listes: Record<string, string[]>; // listes cochées par numéro (clés « id|value »)
   voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
   choix1: Record<string, string>;
   disemb: boolean;
@@ -124,7 +137,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -157,7 +170,7 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.voie).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.voie).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
@@ -190,6 +203,12 @@ export function releve(e: Etat): string {
     L.push("Programmes négatifs :");
     Object.entries(e.pns).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.map((x) => PN[n]?.find((p) => p.value === x)?.label ?? x).join(" ; ")}`));
   }
+  Object.entries(e.listes).forEach(([n, v]) => {
+    (LISTES[n] ?? []).forEach((l) => {
+      const pris = v.filter((k) => k.startsWith(`${l.id}|`));
+      if (pris.length) L.push(`${l.titre} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${pris.map((k) => libelleListe(n, k)).join(" ; ")}`);
+    });
+  });
   if (Object.keys(e.voie).length) {
     L.push(`${REACT_TITRE} (Ma voie) :`);
     Object.entries(e.voie).forEach(([n, v]) => {
@@ -289,6 +308,7 @@ export function installerSpec(spec: Spec): void {
   PALETTE_URL = spec.emotion_code.lien_palette as string;
   CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
   PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
+  LISTES = spec.listes.sur as Record<string, Liste[]>;
   REACT_TITRE = spec.reactivations.titre as string;
   REACT_SUR = spec.reactivations.sur as string[];
   STAGES_VOIE = spec.reactivations.stages as StageVoie[];

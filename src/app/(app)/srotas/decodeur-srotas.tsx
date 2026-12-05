@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, LISTES, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -280,6 +280,26 @@ function Decodeur() {
                                 {(e.pns[n] ?? []).map((x) => <span key={x} className="fpuce pn">{PN[n].find((p) => p.value === x)?.label ?? x}</span>)}
                               </>
                             )}
+                            {(LISTES[n] ?? []).map((l) => (
+                              <div key={l.id}>
+                                <Menu id={`liste${n}-${l.id}`} titre={l.titre} ouvert={ouvert} setOuvert={setOuvert} classe="liste" panneau="liste">
+                                  {l.items.map((it) => {
+                                    const k = cleListe(l.id, it.value);
+                                    return (
+                                      <label key={k} className="itliste" title={it.description}>
+                                        <input type="checkbox" checked={(e.listes[n] ?? []).includes(k)}
+                                          onChange={(v) => setE((x) => ({ ...x, listes: choisirDansListe(x.listes, n, k, v.target.checked) }))} /> {it.label}
+                                        {it.description && <small>{it.description}</small>}
+                                      </label>
+                                    );
+                                  })}
+                                  <div className="sourceliste">{l.source}</div>
+                                </Menu>
+                                {(e.listes[n] ?? []).filter((k) => k.startsWith(`${l.id}|`)).map((k) => (
+                                  <span key={k} className="fpuce liste">{libelleListe(n, k)}</span>
+                                ))}
+                              </div>
+                            ))}
                             {FREQ[n] && (
                               <>
                                 <Menu id={`freq${n}`} titre="Fréquences vibratoires" ouvert={ouvert} setOuvert={setOuvert} classe="chaud">

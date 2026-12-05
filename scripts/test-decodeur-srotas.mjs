@@ -118,6 +118,24 @@ test("PN sur 5 : 10.1 et 10.9 du catalogue, au choix, dans le relevé (Patrick 0
   assert.equal(D.releve(e), "");
 });
 
+test("listes à cocher sur 7, 9, 16, 26, 34 (Patrick 05.12)", () => {
+  assert.deepEqual(Object.keys(D.LISTES).sort((a, b) => a - b), ["7", "9", "16", "26", "34"]);
+  const abo = D.LISTES["16"][0];
+  assert.equal(abo.items.length, 10, "les 10 Mondes du tableau de la Phase VIII");
+  assert.match(abo.items[0].label, /Ne mérite pas l'abondance — «\u202fJe n'ai pas le droit de prospérer\u202f»/);
+  assert.deepEqual(D.LISTES["7"][0].items.map((i) => i.label), ["Abuse Consciousness", "Binge Eating Consciousness"]);
+  assert.deepEqual(D.LISTES["26"], D.LISTES["34"]);
+  assert.match(D.LISTES["9"][0].items[0].label, /suture coronale et l'os tympanal droit/);
+  let e = D.etatVide();
+  e = { ...e, listes: D.choisirDansListe(e.listes, 16, D.cleListe("abondance", "M6"), true) };
+  e = { ...e, listes: D.choisirDansListe(e.listes, 7, D.cleListe("aoc", "Binge Eating"), true) };
+  const r = D.releve(e);
+  assert.match(r, /Blocage d'Abondance sur les Foramina \(Phase VIII\) — 16 Soft palate \(talu\) \(Ambu\) : M\.\u202f6 · Dettes récurrentes/);
+  assert.match(r, /impermanents — 7 Respiratory tract \(Prāna\) : Binge Eating Consciousness/);
+  e = { ...e, listes: D.choisirDansListe(D.choisirDansListe(e.listes, 16, D.cleListe("abondance", "M6"), false), 7, D.cleListe("aoc", "Binge Eating"), false) };
+  assert.equal(D.releve(e), "");
+});
+
 test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", () => {
   assert.deepEqual(D.REACT_SUR, ["83"]);
   assert.equal(D.STAGES_VOIE.length, 13);
