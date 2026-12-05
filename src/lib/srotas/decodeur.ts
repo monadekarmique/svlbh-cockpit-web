@@ -75,6 +75,37 @@ export function libelleListe(n: number | string, k: string): string {
   const l = (LISTES[n] ?? []).find((x) => x.id === id);
   return l?.items.find((i) => i.value === v)?.label ?? v;
 }
+/** Lectures à lire sous un numéro (ex. 102 Fallopian tubes : fibromes) — texte seul, rien à cocher. */
+export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] };
+/** Un terme souligné dans une lecture : un clic ouvre une fenêtre de choix (ex. Fréquences vibratoires → animaux totems). */
+export type TermeLecture = { id: string; terme: string; titre: string; multiple: boolean; source: string; groupes: { titre: string; items: ItemListe[] }[] };
+export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[] };
+export let LECTURES: Record<string, Lecture[]> = {};
+export const cleTerme = (n: number | string, id: string) => `${n}|${id}`;
+export function termeDe(n: number | string, id: string): TermeLecture | undefined {
+  return (LECTURES[n] ?? []).flatMap((l) => l.termes ?? []).find((x) => x.id === id);
+}
+export function libelleTerme(n: number | string, id: string, v: string): string {
+  return termeDe(n, id)?.groupes.flatMap((g) => g.items).find((i) => i.value === v)?.label ?? v;
+}
+/** Choisir dans la fenêtre d'un terme : plusieurs choix, ou un seul (un second clic sur le même le retire). */
+export function choisirTerme(e: Etat, n: number, id: string, v: string, on: boolean): Etat {
+  const k = cleTerme(n, id);
+  const t = termeDe(n, id);
+  if (t && !t.multiple) {
+    const c = { ...e.termes };
+    if (on) c[k] = [v]; else delete c[k];
+    return { ...e, termes: c };
+  }
+  return { ...e, termes: choisirDansListe(e.termes, k, v, on) };
+}
+/** Le texte découpé autour des mots retenus (les plus longs d'abord), pour les surligner. */
+export function decouper(texte: string, mots: string[]): { t: string; marque: boolean }[] {
+  const tries = [...mots].filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!tries.length) return [{ t: texte, marque: false }];
+  const re = new RegExp(`(${tries.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+  return texte.split(re).filter((x) => x !== "").map((x) => ({ t: x, marque: tries.includes(x) }));
+}
 /** Réactivation des fréquences bloquées (onglet Ma voie de Désancrage) : sur quels numéros, et les
  *  réactivations individuelles publiées (lues en base le 04.12.2026). Âme = une réactivation ;
  *  Sur-Âme = un croisement A × B ; Monade = un croisement de croisements (A × B) × (C × D). */
@@ -128,6 +159,7 @@ export type Etat = {
   freqs: Record<string, string[]>;
   pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
   listes: Record<string, string[]>; // listes cochées par numéro (clés « id|value »)
+  termes: Record<string, string[]>; // choix faits sous un terme souligné d'une lecture (clé « n|id »)
   voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
   choix1: Record<string, string>;
   disemb: boolean;
@@ -137,7 +169,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -170,7 +202,7 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.voie).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.voie).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
@@ -208,6 +240,10 @@ export function releve(e: Etat): string {
       const pris = v.filter((k) => k.startsWith(`${l.id}|`));
       if (pris.length) L.push(`${l.titre} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${pris.map((k) => libelleListe(n, k)).join(" ; ")}`);
     });
+  });
+  Object.entries(e.termes).forEach(([k, v]) => {
+    const [n, id] = k.split("|");
+    L.push(`${termeDe(n, id)?.terme ?? id} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${v.map((x) => libelleTerme(n, id, x)).join(" ; ")}`);
   });
   if (Object.keys(e.voie).length) {
     L.push(`${REACT_TITRE} (Ma voie) :`);
@@ -309,6 +345,7 @@ export function installerSpec(spec: Spec): void {
   CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
   PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
   LISTES = spec.listes.sur as Record<string, Liste[]>;
+  LECTURES = spec.lectures.sur as Record<string, Lecture[]>;
   REACT_TITRE = spec.reactivations.titre as string;
   REACT_SUR = spec.reactivations.sur as string[];
   STAGES_VOIE = spec.reactivations.stages as StageVoie[];

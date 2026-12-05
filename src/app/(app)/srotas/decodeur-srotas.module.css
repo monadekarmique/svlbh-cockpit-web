@@ -102,6 +102,23 @@
 .racine :global(.panneau label.itliste) { white-space: normal; padding-left: 22px; text-indent: -22px; margin-bottom: 3px; }
 .racine :global(.itliste small) { display: block; margin: 1px 0 4px 0; text-indent: 0; color: #6b6b6b; font-size: 11px; line-height: 1.35; }
 .racine :global(.sourceliste) { margin-top: 6px; padding-top: 6px; border-top: 1px solid #eee; color: #8a8a8a; font-size: 10.5px; line-height: 1.35; }
+.racine :global(.menu.lecture > button) { color: #6a1b4d; border-color: #e6c6da; white-space: normal; text-align: left; }
+.racine :global(.menu.lecture.ouvert > button) { background: #6a1b4d; color: #fff; }
+.racine :global(.panneau.lecture) { width: 560px; max-height: 75vh; overflow-y: auto; padding: 10px 14px; font-size: 13px; line-height: 1.5; color: #2b2b2b; }
+.racine :global(.panneau.lecture .intro) { font-style: italic; color: #6a1b4d; margin: 0 0 8px; }
+.racine :global(.panneau.lecture h3) { font-size: 14px; color: #6a1b4d; margin: 12px 0 4px; border-top: 1px solid #eee; padding-top: 8px; }
+.racine :global(.panneau.lecture h4) { font-size: 13px; color: #8a3a6a; margin: 10px 0 3px; }
+.racine :global(.panneau.lecture p) { margin: 0 0 6px; }
+.racine :global(.panneau.lecture ul) { margin: 0 0 6px; padding-left: 18px; }
+.racine :global(.panneau.lecture li) { margin-bottom: 3px; }
+.racine :global(.fpuce.mot) { background: #f3e1ec; color: #6a1b4d; white-space: normal; }
+.racine :global(.panneau.lecture button.terme) { all: unset; cursor: pointer; color: #6a1b4d; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; font-weight: 600; }
+.racine :global(.panneau.lecture button.terme.actif) { background: #f3e1ec; border-radius: 3px; }
+.racine :global(.panneau.lecture .choixinline) { color: #6a1b4d; font-size: 12px; font-weight: 600; }
+.racine :global(.panneau.lecture .fenetreterme) { position: sticky; top: -10px; z-index: 2; background: #fff; border: 1px solid #d9b7cc; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; box-shadow: 0 6px 16px #0002; }
+.racine :global(.panneau.lecture .fenetreterme .tt) { font-weight: 700; color: #6a1b4d; margin-bottom: 4px; }
+.racine :global(.panneau.lecture .choixterme) { max-height: 38vh; overflow-y: auto; columns: 2; column-gap: 12px; }
+.racine :global(.panneau.lecture .choixterme > div) { break-inside: avoid; }
 .racine :global(.fpuce.react) { background: #e3eefc; color: #1c3f8a; }
 .racine :global(.menu.react > button) { color: #1c3f8a; border-color: #c4d6f0; }
 .racine :global(.menu.react.ouvert > button) { background: #1c3f8a; color: #fff; }

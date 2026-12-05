@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LISTES, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, LECTURES, LISTES, choisirTerme, cleTerme, decouper, libelleTerme, type Lecture, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -32,6 +32,61 @@ function Menu({ id, titre, ouvert, setOuvert, classe = "", panneau = "", childre
           <button type="button" className="fermer" onClick={() => setOuvert(null)}>Fermer</button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Une lecture : un terme souligné ouvre sa fenêtre de choix ; les choix s'affichent sous le terme, sous le numéro et dans le relevé. */
+function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
+  const [vu, setVu] = useState<string | null>(null);
+  const termes = l.termes ?? [];
+  const parTexte = Object.fromEntries(termes.map((x) => [x.terme, x]));
+  const ouvert = termes.find((x) => x.id === vu);
+  const texte = (s: string) => decouper(s, termes.map((x) => x.terme)).map((b, i) => (b.marque
+    ? <span key={i}>
+        <button type="button" className={`terme ${vu === parTexte[b.t].id ? "actif" : ""}`}
+          onClick={() => setVu(vu === parTexte[b.t].id ? null : parTexte[b.t].id)}>{b.t}</button>
+        {(e.termes[cleTerme(n, parTexte[b.t].id)] ?? []).length > 0 && (
+          <span className="choixinline"> [{e.termes[cleTerme(n, parTexte[b.t].id)].map((v) => libelleTerme(n, parTexte[b.t].id, v)).join(", ")}]</span>
+        )}
+      </span>
+    : <span key={i}>{b.t}</span>));
+  return (
+    <div>
+      {ouvert && (
+        <div className="fenetreterme">
+          <div className="tt">{ouvert.terme} — {ouvert.titre}</div>
+          <div className="choixterme">
+            {ouvert.groupes.map((g) => (
+              <div key={g.titre}>
+                <div className="compte">{g.titre}</div>
+                {g.items.map((it) => {
+                  const pris = (e.termes[cleTerme(n, ouvert.id)] ?? []).includes(it.value);
+                  return (
+                    <label key={it.value} className="itliste" title={it.description}>
+                      <input type={ouvert.multiple ? "checkbox" : "radio"} name={`terme${n}-${ouvert.id}`} checked={pris}
+                        onChange={() => {}} onClick={() => setE((x) => choisirTerme(x, n, ouvert.id, it.value, !pris))} /> {it.label}
+                      {it.description && <small>{it.description}</small>}
+                    </label>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="sourceliste">{ouvert.source}</div>
+          <button type="button" className="fermer" onClick={() => setVu(null)}>Fermer la fenêtre</button>
+        </div>
+      )}
+      <p className="intro">{texte(l.intro)}</p>
+      {l.sections.map((s) => (
+        <section key={s.titre}>
+          <h3>{texte(s.titre)}</h3>
+          {s.blocs.map((b, i) => (b.type === "ul"
+            ? <ul key={i}>{b.items.map((x) => <li key={x}>{texte(x)}</li>)}</ul>
+            : b.type === "h4" ? <h4 key={i}>{texte(b.text)}</h4> : <p key={i}>{texte(b.text)}</p>))}
+        </section>
+      ))}
+      <div className="sourceliste">{l.source}</div>
     </div>
   );
 }
@@ -280,6 +335,16 @@ function Decodeur() {
                                 {(e.pns[n] ?? []).map((x) => <span key={x} className="fpuce pn">{PN[n].find((p) => p.value === x)?.label ?? x}</span>)}
                               </>
                             )}
+                            {(LECTURES[n] ?? []).map((l) => (
+                              <div key={l.id}>
+                                <Menu id={`lecture${n}-${l.id}`} titre={l.titre} ouvert={ouvert} setOuvert={setOuvert} classe="lecture" panneau="lecture">
+                                  <LectureTexte n={n} l={l} e={e} setE={setE} />
+                                </Menu>
+                                {(l.termes ?? []).filter((x) => e.termes[cleTerme(n, x.id)]?.length).map((x) => (
+                                  <span key={x.id} className="fpuce mot">{x.terme} : {e.termes[cleTerme(n, x.id)].map((v) => libelleTerme(n, x.id, v)).join(", ")}</span>
+                                ))}
+                              </div>
+                            ))}
                             {(LISTES[n] ?? []).map((l) => (
                               <div key={l.id}>
                                 <Menu id={`liste${n}-${l.id}`} titre={l.titre} ouvert={ouvert} setOuvert={setOuvert} classe="liste" panneau="liste">

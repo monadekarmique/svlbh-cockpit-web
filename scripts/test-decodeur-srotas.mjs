@@ -145,6 +145,37 @@ test("pont P20 : 19 le montre, un clic sur 119 le met aussi dans ce qui bloque (
   assert.deepEqual(D.pontsTouches(e).map((x) => x.pont), ["P20"]);
 });
 
+test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide (Patrick 05.12)", () => {
+  assert.equal(D.PAR_NO[102].texte_source, "Fallopian tubes");
+  const [l] = D.LECTURES["102"];
+  assert.equal(l.titre, "Approche symbolique pour Fibromes utérins et énergies femmasc bloquées");
+  assert.deepEqual(l.sections.map((s) => s.titre), ["Le regard symbolique", "Le regard pragmatique", "Lecture MTC des fibromes — les méridiens impliqués"]);
+  assert.ok(l.sections[2].blocs.some((b) => b.type === "h4" && b.text.startsWith("CV15 Jiuwei")));
+  assert.deepEqual(Object.keys(D.LECTURES), ["102"]);
+});
+
+test("102 : termes soulignés — totems (plusieurs) et portails permanents (un seul) (Patrick 05.12)", () => {
+  const [l] = D.LECTURES["102"];
+  assert.deepEqual(l.termes.map((x) => x.terme), ["Fréquences vibratoires", "Portails énergétiques", "Mémoires de lignée"]);
+  assert.equal(l.termes[2].groupes.length, 5, "les 5 alphabets sacrés");
+  assert.equal(l.termes[2].groupes.flatMap((g) => g.items).length, 112);
+  assert.equal(D.libelleTerme(102, "alphabet", "he:01"), "א Aleph · 1");
+  assert.equal(l.termes[0].groupes.flatMap((g) => g.items).length, 36, "les 36 totems de la Roue");
+  assert.ok(l.sections[0].blocs[0].text.includes("Fréquences vibratoires") && l.sections[0].blocs[0].text.includes("Portails énergétiques"), "les deux termes sont dans le texte");
+  assert.deepEqual(D.decouper("A. Fréquences vibratoires. B", ["Fréquences vibratoires"]).map((b) => b.marque), [false, true, false]);
+  let e = D.etatVide();
+  e = D.choisirTerme(e, 102, "totems", "Wolf", true);
+  e = D.choisirTerme(e, 102, "totems", "Owl", true);
+  e = D.choisirTerme(e, 102, "portails", "1", true);
+  e = D.choisirTerme(e, 102, "portails", "2", true);
+  assert.deepEqual(e.termes["102|portails"], ["2"], "un seul portail");
+  const r = D.releve(e);
+  assert.match(r, /Fréquences vibratoires — 102 Fallopian tubes \(Artava\) : Wolf \(Loup\) ; Owl \(Hibou\)/);
+  assert.match(r, /Portails énergétiques — 102 Fallopian tubes \(Artava\) : 2\. Porte du Sommet \(GV20\)/);
+  e = D.choisirTerme(D.choisirTerme(D.choisirTerme(e, 102, "portails", "2", false), 102, "totems", "Wolf", false), 102, "totems", "Owl", false);
+  assert.equal(D.releve(e), "");
+});
+
 test("83 : réactivations Âme / Sur-Âme / Monade composées (Patrick 04.12)", () => {
   assert.deepEqual(D.REACT_SUR, ["83"]);
   assert.equal(D.STAGES_VOIE.length, 13);
