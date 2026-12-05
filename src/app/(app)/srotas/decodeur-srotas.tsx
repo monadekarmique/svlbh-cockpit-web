@@ -16,6 +16,10 @@ import {
   type Etat,
 } from "@/lib/srotas/decodeur";
 
+import { chargerCles } from "@/lib/srotas/cles-soin-matinal";
+import { gradientComplementaire } from "@/lib/srotas/okhsl";
+import type { BlocGradient, CleGradient } from "@/lib/srotas/decodeur";
+
 const CLE = "svlbh-cockpit-decodeur-srotas-v1";
 
 function Menu({ id, titre, ouvert, setOuvert, classe = "", panneau = "", children }: {
@@ -84,6 +88,7 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
           {s.blocs.map((b, i) => (b.type === "ul"
             ? <ul key={i}>{b.items.map((x) => <li key={x}>{texte(x)}</li>)}</ul>
             : b.type === "wushen" ? (l.wushen ? <ArbreWuShen key={i} n={n} w={l.wushen} e={e} setE={setE} /> : null)
+            : b.type === "gradient" ? <GradientLymph key={i} n={n} b={b} e={e} setE={setE} />
             : b.type === "h4" ? <h4 key={i}>{texte(b.text)}</h4> : <p key={i}>{texte(b.text)}</p>))}
         </section>
       ))}
@@ -93,6 +98,53 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
 }
 
 /** Wu Shen interactif, comme le Décodage de la Palette de Lumière : arborescence réordonnable, esprits dépliables, dynamique Wu Xing. */
+/** Libération lymphatique : une clé du soin matinal, puis son gradient linéaire OKHSL vers la complémentaire. */
+function GradientLymph({ n, b, e, setE }: { n: number; b: BlocGradient; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
+  const k = `${n}|${b.id}`;
+  const choisie = e.gradients[k];
+  const [ouverte, setOuverte] = useState(false);
+  const [cles, setCles] = useState<CleGradient[] | null>(null);
+  const [erreur, setErreur] = useState("");
+  const ouvrir = () => {
+    setOuverte((x) => !x);
+    if (cles === null) chargerCles().then(setCles, (x: Error) => { setErreur(x.message); setCles([]); });
+  };
+  const choisir = (c: CleGradient | null) => {
+    setE((x) => { const g = { ...x.gradients }; if (c) g[k] = { ...c, gradient: gradientComplementaire(c.hex, b.pas) }; else delete g[k]; return { ...x, gradients: g }; });
+    setOuverte(false);
+  };
+  const g = choisie?.gradient ?? [];
+  return (
+    <div className="gradlymph">
+      <div className="gtitre">{b.titre}</div>
+      <div className="gligne">
+        <button type="button" className="terme" onClick={ouvrir}>{choisie ? "Changer la clé" : "Choisir une clé du soin matinal"} ▾</button>
+        {choisie && <span className="gcle"><i style={{ background: choisie.hex }} />{choisie.hex}{choisie.label ? ` · ${choisie.label}` : ""}</span>}
+        {choisie && <button type="button" className="gretirer" onClick={() => choisir(null)}>retirer</button>}
+      </div>
+      {ouverte && (
+        <div className="gfenetre">
+          {cles === null ? <div className="vide">Lecture des clés…</div>
+            : erreur ? <div className="vide">Lecture impossible : {erreur}</div>
+            : !cles.length ? <div className="vide">Aucune clé lisible avec cette session.</div>
+            : cles.map((c) => (
+              <button type="button" key={c.id} className={choisie?.id === c.id ? "pris" : ""} onClick={() => choisir(c)}>
+                <i style={{ background: c.hex }} /><b>{c.hex}</b> <small>{c.label}</small>
+              </button>
+            ))}
+        </div>
+      )}
+      {g.length > 0 && (
+        <>
+          <div className="gbarre" style={{ background: `linear-gradient(to right, ${g.join(", ")})` }} />
+          <div className="gpas">{g.map((h, i) => <span key={i}><i style={{ background: h }} />{h}</span>)}</div>
+        </>
+      )}
+      <div className="sourceliste">{b.source}</div>
+    </div>
+  );
+}
+
 function ArbreWuShen({ n, w, e, setE }: { n: number; w: WuShen; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
   const [ouverts, setOuverts] = useState<string[]>([]);
   const ordre = ordreWuShen(e, n);

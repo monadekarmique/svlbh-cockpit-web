@@ -76,7 +76,12 @@ export function libelleListe(n: number | string, k: string): string {
   return l?.items.find((i) => i.value === v)?.label ?? v;
 }
 /** Lectures à lire sous un numéro (ex. 102 Fallopian tubes : fibromes) — texte seul, rien à cocher. */
-export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "wushen" };
+export type BlocGradient = { type: "gradient"; id: string; titre: string; releve: string; source: string; pas: number };
+export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "wushen" } | BlocGradient;
+/** Une clé du soin matinal choisie sous un bloc gradient (hex de la clé, libellé de séance et date). */
+export type CleGradient = { id: string; hex: string; label: string };
+/** La clé choisie et le gradient calculé au moment du choix (okhsl.ts, gradientComplementaire). */
+export type GradientChoisi = CleGradient & { gradient: string[] };
 /** Les Cinq Esprits (五神) — fiches du socle, mot pour mot. */
 export type Esprit = {
   id: string; niveau: number; name: string; zh: string; organ: string; element: string; color: string;
@@ -85,7 +90,7 @@ export type Esprit = {
 };
 export type WuShen = { titre: string; sous: string; ordre_defaut: string[]; esprits: Esprit[]; sheng: Record<string, string>; ke: Record<string, string>; legende: string };
 /** Un terme souligné dans une lecture : un clic ouvre une fenêtre de choix (ex. Fréquences vibratoires → animaux totems). */
-export type TermeLecture = { id: string; terme: string; titre: string; multiple: boolean; source: string; groupes: { titre: string; items: ItemListe[] }[] };
+export type TermeLecture = { id: string; terme: string; releve?: string; titre: string; multiple: boolean; source: string; groupes: { titre: string; items: ItemListe[] }[] };
 export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[]; wushen?: WuShen };
 export let LECTURES: Record<string, Lecture[]> = {};
 export const wuShenDe = (n: number | string): WuShen | undefined => (LECTURES[n] ?? []).find((l) => l.wushen)?.wushen;
@@ -205,6 +210,7 @@ export type Etat = {
   listes: Record<string, string[]>; // listes cochées par numéro (clés « id|value »)
   termes: Record<string, string[]>; // choix faits sous un terme souligné d'une lecture (clé « n|id »)
   pierres: string[];                // pierres choisies (ids de pierresReference)
+  gradients: Record<string, GradientChoisi>; // clé du soin matinal choisie sous un bloc gradient (clé « n|id »)
   wushen: Record<string, string[]>; // ordre des Cinq Esprits choisi en séance, par numéro (absent = ordre par défaut)
   voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
   choix1: Record<string, string>;
@@ -215,7 +221,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], gradients: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -248,7 +254,7 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !e.pierres.length && !Object.keys(e.voie).length &&
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !e.pierres.length && !Object.keys(e.gradients).length && !Object.keys(e.voie).length &&
     !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
@@ -301,7 +307,13 @@ export function releve(e: Etat): string {
   });
   Object.entries(e.termes).forEach(([k, v]) => {
     const [n, id] = k.split("|");
-    L.push(`${termeDe(n, id)?.terme ?? id} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${v.map((x) => libelleTerme(n, id, x)).join(" ; ")}`);
+    L.push(`${termeDe(n, id)?.releve ?? termeDe(n, id)?.terme ?? id} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${v.map((x) => libelleTerme(n, id, x)).join(" ; ")}`);
+  });
+  Object.entries(e.gradients).forEach(([k, c]) => {
+    const [n, id] = k.split("|");
+    const b = LECTURES[n]?.flatMap((l) => l.sections.flatMap((s) => s.blocs)).find((x): x is BlocGradient => x.type === "gradient" && x.id === id);
+    L.push(`${b?.releve ?? id} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : clé ${c.hex}${c.label ? ` (${c.label})` : ""}`);
+    L.push(`  ${c.gradient.join(" › ")}`);
   });
   if (Object.keys(e.voie).length) {
     L.push(`${REACT_TITRE} (Ma voie) :`);

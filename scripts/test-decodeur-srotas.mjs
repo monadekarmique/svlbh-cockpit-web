@@ -145,7 +145,7 @@ test("pont P20 : 19 le montre, un clic sur 119 le met aussi dans ce qui bloque (
   assert.deepEqual(D.pontsTouches(e).map((x) => x.pont), ["P20"]);
 });
 
-test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide (Patrick 05.12)", () => {
+test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide (Patrick 05.12)", async () => {
   assert.equal(D.PAR_NO[102].texte_source, "Fallopian tubes");
   const [l] = D.LECTURES["102"];
   assert.equal(l.titre, "Approche symbolique pour Fibromes utérins et énergies femmasc bloquées");
@@ -156,6 +156,19 @@ test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide
   assert.deepEqual(Object.keys(D.LECTURES), ["37", "102"]);
   assert.equal(D.LECTURES["37"][0].titre, "L'allèle ApoE", "37 Arteriole/Venous junction : lecture ApoE (DeepSeek, 05.12)");
   assert.equal(D.PAR_NO[37].texte_source, "Arteriole/Venous junction");
+  let e = D.choisirTerme(D.etatVide(), 37, "allele", "e2", true);
+  e = D.choisirTerme(e, 37, "allele", "e4", true);
+  assert.deepEqual(e.termes["37|allele"], ["e4"], "un seul allèle à la fois");
+  {
+    const O = await import("../src/lib/srotas/okhsl.ts");
+    const b = D.LECTURES["37"][0].sections[1].blocs.find((x) => x.type === "gradient");
+    assert.equal(b.id, "lymph");
+    const f = { ...D.etatVide(), gradients: { "37|lymph": { id: "k1", hex: "#4DE431", label: "essai, 04.12.2026", gradient: O.gradientComplementaire("#4DE431", b.pas) } } };
+    const r = D.releve(f);
+    assert.match(r, /Libération lymphatique \(gradient OKHSL à complémentarité\) — 37 Arteriole\/Venous junction \(Rasa\) : clé #4DE431 \(essai, 04.12.2026\)\n  #4DE431 › /);
+    assert.equal(r.split("\n").find((x) => x.startsWith("  #4DE431")).split(" › ").length, 9);
+  }
+  assert.match(D.releve(e), /Allèle ApoE — 37 Arteriole\/Venous junction \(Rasa\) : ε4 \(le facteur de risque\)/);
 });
 
 test("102 : termes soulignés — totems (plusieurs) et portails permanents (un seul) (Patrick 05.12)", () => {
@@ -237,4 +250,18 @@ test("la spec n'est importée par aucun module client (carte cf0517a1)", () => {
   assert.doesNotMatch(ecran, /decodeur-srotas-spec/);
   const page = fs.readFileSync(new URL("../src/app/(app)/srotas/page.tsx", import.meta.url), "utf8");
   assert.ok(page.indexOf("requireSrotas()") > 0 && !page.includes('"use client"'));
+});
+
+test("OKHSL : aller-retour hex ⇄ OKHSL et gradient vers la complémentaire (37, Patrick 05.12)", async () => {
+  const O = await import("../src/lib/srotas/okhsl.ts");
+  for (const h of ["#4DE431", "#CE5DD3", "#000099", "#FF0066", "#808080"]) {
+    const back = O.okhslVersHex(O.okhslDepuisHex(h));
+    const a = O.rgb8(h), b = O.rgb8(back);
+    assert.ok(a.every((x, i) => Math.abs(x - b[i]) <= 1), `${h} → ${back}`);
+  }
+  const g = O.gradientComplementaire("#4DE431", 9);
+  assert.equal(g.length, 9);
+  assert.equal(g[0], "#4DE431");
+  const h0 = O.okhslDepuisHex(g[0]).h, h8 = O.okhslDepuisHex(g[8]).h;
+  assert.ok(Math.abs(((h8 - h0 + 360) % 360) - 180) < 2, `complémentaire : ${h0} → ${h8}`);
 });

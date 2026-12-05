@@ -143,6 +143,19 @@
 .racine :global(.wushen .wsdyn li.sheng) { color: #1D9E75; }
 .racine :global(.wushen .wsdyn li.ke) { color: #C0392B; }
 .racine :global(.wushen .wsdyn li.aucune) { color: #888780; }
+.racine :global(.panneau.lecture .gradlymph) { margin: 2px 0 8px 22px; padding: 8px 10px; border-left: 3px solid #b9739a; background: #fbf6f9; border-radius: 0 8px 8px 0; }
+.racine :global(.panneau.lecture .gradlymph .gtitre) { font-weight: 600; color: #6b2450; margin-bottom: 6px; }
+.racine :global(.panneau.lecture .gradlymph .gligne) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.racine :global(.panneau.lecture .gradlymph i) { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #0002; vertical-align: -2px; margin-right: 5px; }
+.racine :global(.panneau.lecture .gradlymph .gcle) { font-size: 12px; color: #444; }
+.racine :global(.panneau.lecture .gradlymph .gretirer) { font-size: 11px; border: none; background: none; color: #a33; cursor: pointer; text-decoration: underline; }
+.racine :global(.panneau.lecture .gradlymph .gfenetre) { margin-top: 6px; max-height: 30vh; overflow-y: auto; background: #fff; border: 1px solid #e2cfdc; border-radius: 8px; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.racine :global(.panneau.lecture .gradlymph .gfenetre button) { text-align: left; border: 1px solid transparent; background: none; padding: 3px 5px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+.racine :global(.panneau.lecture .gradlymph .gfenetre button:hover) { background: #f6eaf1; }
+.racine :global(.panneau.lecture .gradlymph .gfenetre button.pris) { border-color: #b9739a; background: #f6eaf1; }
+.racine :global(.panneau.lecture .gradlymph .gfenetre small) { color: #888; }
+.racine :global(.panneau.lecture .gradlymph .gbarre) { height: 22px; border-radius: 6px; margin-top: 8px; border: 1px solid #0001; }
+.racine :global(.panneau.lecture .gradlymph .gpas) { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 11px; color: #555; font-family: ui-monospace, monospace; }
 .racine :global(.carte.pierres .pchar) { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
 .racine :global(.carte.pierres .pchar span) { color: #999; }
 .racine :global(.carte.pierres .pgrille) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
