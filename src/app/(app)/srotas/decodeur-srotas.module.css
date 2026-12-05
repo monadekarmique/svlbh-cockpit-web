@@ -316,15 +316,27 @@
 }
 /* Les autres colonnes restent à côté du tableau.
    1 300 px et plus (iPad 13 pouces couché, 1 366 à 1 376) : les deux colonnes de cartes, comme sur un ordinateur.
-   1 000 à 1 299 px (iPad 13 pouces debout, 1 024 à 1 032 ; ou couché quand il donne 1 024 points) : une colonne
-   de cartes, collante. Moins de 1 000 px : les cartes passent sous le tableau, sur deux colonnes. */
+   1 000 à 1 299 px (iPad 13 pouces debout, 1 024 à 1 032 ; ou couché quand il donne 1 024 points) : les deux
+   colonnes aussi, plus étroites (règle plus bas). Moins de 1 000 px : les cartes passent sous le tableau. */
 @media (pointer: coarse) and (min-width: 1300px) and (max-width: 1727px) {
   .racine :global(.ds-grille) { grid-template-columns: minmax(0, 1fr) 400px 270px; }
   .racine :global(.ds-cote) { display: contents; }
   .racine :global(.ds-cote .ds-colonne) { position: sticky; top: 90px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; margin-bottom: 0; }
 }
+/* 1 000 à 1 299 px — Patrick, 05.12.2026 à 23h10, après avoir vu la page sur son iPad couché (1 024 points) : « il faut
+   au minimum me mettre les colonnes Pierres et Body Parts or System affected dans la vue paysage sur iPad ». Les deux
+   colonnes de cartes restent donc côte à côte, comme sur un ordinateur, en plus étroit ; les pierres passent une par
+   ligne, et la colonne Srotas se resserre pour laisser sa place aux Fonctions. */
 @media (pointer: coarse) and (min-width: 1000px) and (max-width: 1299px) {
-  .racine :global(.ds-grille) { grid-template-columns: minmax(0, 1fr) 372px; }
+  .racine :global(.ds-grille) { grid-template-columns: minmax(0, 1fr) 264px 250px; gap: 14px; }
+  .racine :global(.ds-cote) { display: contents; }
+  .racine :global(.ds-cote .ds-colonne) { position: sticky; top: 90px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; margin-bottom: 0; }
+  .racine :global(.carte) { padding: 12px 12px; }
+  .racine :global(.carte.pierres .pgrille) { grid-template-columns: minmax(0, 1fr); }
+  .racine :global(.ds-tableau > table > thead th:first-child) { width: 76px; }
+  .racine :global(.ds-tableau td), .racine :global(.ds-tableau th) { padding-left: 5px; padding-right: 5px; }
+  .racine :global(.ds-tableau .menu:not(.plat)), .racine :global(.ds-tableau .choix1), .racine :global(.ds-tableau .fpuce:not(.partie)) { margin-left: 18px; }
+  .racine :global(.ds-tableau .choix1 select) { width: 100%; }
 }
 @media (pointer: coarse) and (max-width: 999px) {
   .racine :global(.ds-grille) { grid-template-columns: minmax(0, 1fr); }
