@@ -286,10 +286,16 @@ test("écran : l'avis « au moins 13 pouces » se propose sous un grand côté d
     assert.equal(D.ecranSousTreizePouces(l, h), false, `${l}×${h}`);
   // La page ne grossit ce qui se touche que sous (pointer: coarse) : la souris sur grand écran ne change pas.
   const css = fs.readFileSync(new URL("../src/app/(app)/srotas/decodeur-srotas.module.css", import.meta.url), "utf8");
-  const apres = css.slice(css.indexOf("Écran d'au moins 13 pouces"));
-  assert.ok(apres.length > 500 && css.indexOf("Écran d'au moins 13 pouces") > 0);
+  const repere = "Le décodeur au doigt, sur iPad";
+  const apres = css.slice(css.indexOf(repere));
+  assert.ok(apres.length > 500 && css.indexOf(repere) > 0);
   const horsMedia = apres.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
   const selecteurs = [...horsMedia.matchAll(/:global\(([^)]+)\)/g)].map((m) => m[1]);
   assert.ok(selecteurs.length > 0);
-  assert.deepEqual(selecteurs.filter((s) => !/^\.ds-(petit|paysage)\b/.test(s)), [], "hors @media, seules les deux bandes nouvelles ont une règle");
+  assert.deepEqual(selecteurs.filter((s) => !/^\.ds-(petit|paysage|couches)\b/.test(s)), [], "hors @media, seules les bandes nouvelles ont une règle");
+  // La troisième colonne à la demande (Patrick 05.12, 17h05) ne cache des colonnes que sous (pointer: coarse).
+  assert.match(apres, /@media \(pointer: coarse\) \{[^@]*\.ds-tableau \.c2\)[^@]*display: none/);
+  const ecran = fs.readFileSync(new URL("../src/app/(app)/srotas/decodeur-srotas.tsx", import.meta.url), "utf8");
+  assert.match(ecran, /className=\{`c\$\{c\}/, "chaque cellule porte sa colonne");
+  assert.match(ecran, /setCoucheVue\(coucheVue === c \? 0 : c\)/, "toucher la colonne ouverte la referme");
 });

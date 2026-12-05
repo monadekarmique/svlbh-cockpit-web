@@ -5,7 +5,7 @@
 // est une de ses décisions de l'après-midi (voir decodeur-srotas-comportement.md dans la fiche 86b69d94).
 // La séance est gardée dans CE navigateur (localStorage) : rien n'est encore écrit en base.
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
@@ -28,11 +28,23 @@ function Menu({ id, titre, ouvert, setOuvert, classe = "", panneau = "", childre
   classe?: string; panneau?: string; children: ReactNode;
 }) {
   const estOuvert = ouvert === id;
+  // Une fenêtre qui sortirait de l'écran à droite est ramenée vers la gauche, sans jamais passer le bord gauche
+  // (Patrick, 05.12 : le décodeur doit s'utiliser facilement sur un iPad 13 pouces). Sur un grand écran, où elle
+  // tient déjà, rien ne bouge.
+  const fenetre = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const p = fenetre.current;
+    if (!p) return;
+    p.style.marginLeft = "";
+    const r = p.getBoundingClientRect();
+    const depasse = r.right - (document.documentElement.clientWidth - 12);
+    if (depasse > 0) p.style.marginLeft = `${-Math.min(depasse, Math.max(0, r.left - 12))}px`;
+  }, [estOuvert]);
   return (
     <div className={`menu ${classe} ${estOuvert ? "ouvert" : ""}`} onClick={(e) => e.stopPropagation()}>
       <button type="button" onClick={() => setOuvert(estOuvert ? null : id)}>{titre} ▾</button>
       {estOuvert && (
-        <div className={`panneau ${panneau}`}>
+        <div ref={fenetre} className={`panneau ${panneau}`}>
           {children}
           <button type="button" className="fermer" onClick={() => setOuvert(null)}>Fermer</button>
         </div>
@@ -334,9 +346,17 @@ function Decodeur() {
   const [pierresFermees, setPierresFermees] = useState(() => localStorage.getItem(CLE + "-pierres-fermees") === "1");
   useEffect(() => { localStorage.setItem(CLE + "-pierres-fermees", pierresFermees ? "1" : "0"); }, [pierresFermees]);
   const [saisie, setSaisie] = useState("");
-  // Écran plus petit qu'un 13 pouces : on le dit, et on laisse continuer (Patrick, 05.12). Le choix vaut pour la visite.
+  // Écran qui donne moins de place qu'un 13 pouces : on le dit une fois, et on laisse continuer (Patrick, 05.12).
+  // Un iPad 13 pouces dont l'affichage est agrandi se présente comme un petit écran : le choix « Continuer » se
+  // garde dans ce navigateur, pour ne pas reposer la question à chaque visite.
+  // L'écran se mesure une fois : sur un iPad, sa taille en points ne change pas quand on le tourne.
+  const [grandCote] = useState(() => Math.max(window.screen.width, window.screen.height));
   const [petitEcran, setPetitEcran] = useState(() => ecranSousTreizePouces(window.screen.width, window.screen.height)
-    && sessionStorage.getItem(CLE + "-petit-ecran-vu") !== "1");
+    && localStorage.getItem(CLE + "-petit-ecran-vu") !== "1");
+  // Au doigt : la colonne ouverte à côté des Fonctions (2 Mūla, 3 Marga, 4 Mukha), ou aucune (0). Gardée dans ce
+  // navigateur, hors de la séance. À la souris, les quatre colonnes restent affichées et ce choix ne sert pas.
+  const [coucheVue, setCoucheVue] = useState(() => { const v = Number(localStorage.getItem(CLE + "-couche-vue")); return v === 2 || v === 3 || v === 4 ? v : 0; });
+  useEffect(() => { localStorage.setItem(CLE + "-couche-vue", String(coucheVue)); }, [coucheVue]);
   const [razArme, setRazArme] = useState(false);
   const [copie, setCopie] = useState(false);
   const razTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -387,11 +407,12 @@ function Decodeur() {
     <div className={styles.racine}>
       {petitEcran && (
         <div className="ds-petit" role="status">
-          <p><b>Cet écran est petit pour le décodeur.</b> Il est fait pour un écran d&apos;au moins 13 pouces : un iPad 13 pouces ou un ordinateur. Ici, le tableau sera serré.</p>
-          <button type="button" onClick={() => { sessionStorage.setItem(CLE + "-petit-ecran-vu", "1"); setPetitEcran(false); }}>Continuer sur cet écran</button>
+          <p><b>Cet écran donne peu de place au décodeur.</b> Il est fait pour un écran d&apos;au moins 13 pouces en affichage normal : un iPad 13 pouces ou un ordinateur.</p>
+          <button type="button" onClick={() => { localStorage.setItem(CLE + "-petit-ecran-vu", "1"); setPetitEcran(false); }}>Continuer sur cet écran</button>
         </div>
       )}
-      <div className="ds-paysage">Tourne l&apos;iPad en paysage : le tableau et les cartes tiennent côte à côte.</div>
+      {/* Seulement là où c'est vrai : couché, il faut au moins 1 000 points pour tenir le tableau et les cartes côte à côte. */}
+      {grandCote >= 1000 && <div className="ds-paysage">Tourne l&apos;iPad en paysage : le tableau et les cartes tiennent côte à côte.</div>}
       <div className="ds-entete">
         <h1>Décodeur des srotas</h1>
         <div><label>Point d&apos;arrivée</label>
@@ -419,13 +440,25 @@ function Decodeur() {
 
       <div className="ds-grille">
         {/* ── Le tableau ── */}
-        <div>
+        <div className={`ds-tableau vue-${coucheVue}`}>
+          <div className="ds-couches">
+            <span>Ouvrir :</span>
+            {[2, 3, 4].map((c) => {
+              const bloques = e.ordre.filter((n) => PAR_NO[n]?.couche_no === c).length;
+              return (
+                <button type="button" key={c} className={coucheVue === c ? "on" : ""} aria-pressed={coucheVue === c}
+                  onClick={() => setCoucheVue(coucheVue === c ? 0 : c)}>
+                  {c} {COUCHES[c]}{bloques > 0 && <i>{bloques}</i>}
+                </button>
+              );
+            })}
+          </div>
           <table>
             <thead>
               <tr>
                 <th>Srotas</th>
                 {[1, 2, 3, 4].map((c) => (
-                  <th key={c} className={c === 1 && e.disemb ? "disemb-on" : ""}>
+                  <th key={c} className={`c${c}${c === 1 && e.disemb ? " disemb-on" : ""}`}>
                     {c} {COUCHES[c]}
                     {c === 1 && (
                       <label className="interr">
@@ -442,7 +475,7 @@ function Decodeur() {
                 <tr key={s.no} className={classeLigne(s.no)}>
                   <th><em>{String(s.no).padStart(2, "0")}</em>{s.nom}</th>
                   {[1, 2, 3, 4].map((c) => (
-                    <td key={c}>
+                    <td key={c} className={`c${c}`}>
                       {DONNEES.filter((d) => d.srotas_no === s.no && d.couche_no === c).map((d) => {
                         const n = d.numero;
                         const rang = e.ordre.indexOf(n);
