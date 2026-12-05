@@ -153,7 +153,9 @@ test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide
   assert.ok(l.sections[2].blocs.some((b) => b.type === "h4" && b.text.startsWith("CV15 Jiuwei")));
   assert.equal(l.sections[2].blocs.at(-1).type, "wushen", "Wu Shen interactif à la fin de la lecture MTC");
   assert.deepEqual(l.wushen.esprits.map((s) => s.name), ["Po", "Hun", "Shen", "Zhi", "Yi"]);
-  assert.deepEqual(Object.keys(D.LECTURES), ["102"]);
+  assert.deepEqual(Object.keys(D.LECTURES), ["37", "102"]);
+  assert.equal(D.LECTURES["37"][0].titre, "L'allèle ApoE", "37 Arteriole/Venous junction : lecture ApoE (DeepSeek, 05.12)");
+  assert.equal(D.PAR_NO[37].texte_source, "Arteriole/Venous junction");
 });
 
 test("102 : termes soulignés — totems (plusieurs) et portails permanents (un seul) (Patrick 05.12)", () => {
