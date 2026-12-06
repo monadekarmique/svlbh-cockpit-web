@@ -75,6 +75,41 @@ test("Spiritual Body décoché efface ses sous-choix ; le relevé dit tout", () 
   assert.equal(D.releve(D.etatVide()), "");
 });
 
+test("Hidden › Underlying cause : deux cases, au relevé, effacées avec Hidden ou Spiritual Body", () => {
+  assert.deepEqual(D.SOUS_SOUS.Hidden, { titre: "Underlying cause", options: ["Limiting Belief", "Unprocessed Memories"] });
+  let e = D.choisirPartie(D.etatVide(), "Spiritual Body", true);
+  e = D.choisirSous(e, "Spiritual Body", "Hidden", true);
+  e = D.choisirSous(e, "Spiritual Body", "Secret", true);
+  const k = D.cleSousSous("Spiritual Body", "Hidden");
+  e = { ...e, sous: D.choisirDansListe(e.sous, k, "Limiting Belief", true) };
+  e = { ...e, sous: D.choisirDansListe(e.sous, k, "Unprocessed Memories", true) };
+  assert.match(D.releve(e), /Spiritual Body \(Hidden \[Underlying cause : Limiting Belief, Unprocessed Memories\], Secret\)/);
+  const sansHidden = D.choisirSous(e, "Spiritual Body", "Hidden", false);
+  assert.deepEqual(sansHidden.sous, { "Spiritual Body": ["Secret"] });
+  assert.deepEqual(D.choisirPartie(e, "Spiritual Body", false).sous, {});
+});
+
+test("Pierres : la charge choisie à la main prime sur le compte et va au relevé", () => {
+  assert.deepEqual(D.CHARGES_MANUELLES.map((x) => x.id), ["legere", "moderee", "haute", "ultra"]);
+  let e = D.ajouterBlocages(D.etatVide(), [5]);
+  assert.equal(D.charge(e).manuelle, false);
+  e = { ...e, chargeManuelle: "ultra" };
+  assert.equal(D.charge(e).texte, "⚠️ Charge ultra");
+  assert.match(D.releve(e), /Pierres \(⚠️ Charge ultra, choisie\) : aucune pierre choisie/);
+  e = { ...e, chargeManuelle: "" };
+  assert.doesNotMatch(D.releve(e), /Pierres/);
+});
+
+test("2 Emotions : le bouton Émotions forteresses s'active, va au relevé, se désactive", () => {
+  assert.equal(D.FORTERESSES, "Émotions forteresses");
+  let e = D.basculerForteresse(D.etatVide(), 2);
+  assert.deepEqual(e.forteresses, [2]);
+  assert.match(D.releve(e), /Émotions forteresses : activé sur 2 /);
+  e = D.basculerForteresse(e, 2);
+  assert.deepEqual(e.forteresses, []);
+  assert.equal(D.releve(e), "");
+});
+
 test("menus portés : Respiration (10 types, un seul), Body temperature, Emotions", () => {
   assert.equal(D.CHOIX_UNIQUE["1"].options.length, 10);
   assert.ok(D.FREQ["10"] && D.FREQ["127"]);

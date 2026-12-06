@@ -125,10 +125,17 @@ export type Pierre = { id: string; nom: string; latin: string; tags: string[]; r
 export let PIERRES: Pierre[] = [];
 export let NIVEAUX_CHARGE: { des: number; texte: string; couleur: string }[] = [];
 /** Charge = numéros qui bloquent et ne sont pas libérés (l'app compte ses phrases non libérées). */
-export function charge(e: Etat): { n: number; texte: string; couleur: string } {
+export let FORTERESSES = "";
+export const basculerForteresse = (e: Etat, n: number): Etat =>
+  ({ ...e, forteresses: e.forteresses.includes(n) ? e.forteresses.filter((x) => x !== n) : [...e.forteresses, n] });
+export let CHARGES_MANUELLES: { id: string; texte: string; couleur: string }[] = [];
+/** Le niveau choisi à la main (Patrick 06.12) prime sur le compte. */
+export function charge(e: Etat): { n: number; texte: string; couleur: string; manuelle: boolean } {
   const n = e.ordre.filter((x) => !libere(e, x)).length;
+  const m = CHARGES_MANUELLES.find((x) => x.id === e.chargeManuelle);
+  if (m) return { n, texte: m.texte, couleur: m.couleur, manuelle: true };
   const c = NIVEAUX_CHARGE.find((x) => n >= x.des) ?? { texte: "", couleur: "" };
-  return { n, texte: c.texte, couleur: c.couleur };
+  return { n, texte: c.texte, couleur: c.couleur, manuelle: false };
 }
 export const cleTerme = (n: number | string, id: string) => `${n}|${id}`;
 export function termeDe(n: number | string, id: string): TermeLecture | undefined {
@@ -193,6 +200,10 @@ export const cleMonade = (a: string, b: string, c: string, d: string) => `${a}x$
 export let CHOIX_UNIQUE: Record<string, { titre: string; options: string[] }> = {};
 export let PARTIES: string[] = [];
 export let SOUS_PARTIES: Record<string, string[]> = {};
+/** Troisième niveau : sous un sous-choix (ex. Hidden), une rubrique et ses cases. */
+export let SOUS_SOUS: Record<string, { titre: string; options: string[] }> = {};
+/** Clé des cases du troisième niveau dans `sous` : « partie › sous-choix ». */
+export const cleSousSous = (x: string, s: string) => `${x} › ${s}`;
 
 /** L'état d'une séance — tout ce que Patrick choisit à l'écran. */
 export type Etat = {
@@ -205,11 +216,13 @@ export type Etat = {
   bde: Record<string, string>;   // type de Biblical Dark Entity par étiquette
   bdeFerme: number[];            // étiquettes où la ligne du type est refermée
   emos: Record<string, string[]>;
+  forteresses: number[];            // numéros où les émotions sont activées comme forteresses (geste symbolique)
   freqs: Record<string, string[]>;
   pns: Record<string, string[]>;  // PN choisis par numéro (valeurs « 10.1 »…)
   listes: Record<string, string[]>; // listes cochées par numéro (clés « id|value »)
   termes: Record<string, string[]>; // choix faits sous un terme souligné d'une lecture (clé « n|id »)
   pierres: string[];                // pierres choisies (ids de pierresReference)
+  chargeManuelle: string;           // niveau de charge choisi à la main ("" = compté)
   gradients: Record<string, GradientChoisi>; // clé du soin matinal choisie sous un bloc gradient (clé « n|id »)
   wushen: Record<string, string[]>; // ordre des Cinq Esprits choisi en séance, par numéro (absent = ordre par défaut)
   voie: Record<string, Voie>;     // réactivations choisies par numéro : Âme, Sur-Âme, Monade
@@ -221,7 +234,7 @@ export type Etat = {
 
 export const etatVide = (): Etat => ({
   arrivee: POINT_ARRIVEE, consolidation: POINT_CONSOLIDATION, ordre: [], solution: [], gus: {}, verts: [],
-  bde: {}, bdeFerme: [], emos: {}, freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], gradients: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
+  bde: {}, bdeFerme: [], emos: {}, forteresses: [], freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], chargeManuelle: "", gradients: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
@@ -254,13 +267,13 @@ export function releve(e: Etat): string {
   const L: string[] = [];
   const touches = srotasTouches(e);
   const P = pontsTouches(e);
-  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !e.pierres.length && !Object.keys(e.gradients).length && !Object.keys(e.voie).length &&
-    !Object.keys(e.emos).length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
+  const rien = !e.ordre.length && !e.solution.length && !Object.keys(e.gus).length && !Object.keys(e.freqs).length && !Object.keys(e.pns).length && !Object.keys(e.listes).length && !Object.keys(e.termes).length && !Object.keys(e.wushen).length && !e.pierres.length && !e.chargeManuelle && !Object.keys(e.gradients).length && !Object.keys(e.voie).length &&
+    !Object.keys(e.emos).length && !e.forteresses.length && !Object.keys(e.choix1).length && !e.disemb && !e.parties.length;
   if (rien) return "";
   L.push(`Point d'arrivée : ${e.arrivee}`);
   if (e.consolidation) L.push(`Point de consolidation : ${e.consolidation}`);
-  if (e.pierres.length) {
-    L.push(`Pierres (${charge(e).texte}) :`);
+  if (e.pierres.length || e.chargeManuelle) {
+    L.push(`Pierres (${charge(e).texte}${charge(e).manuelle ? ", choisie" : ""}) :${e.pierres.length ? "" : " aucune pierre choisie"}`);
     e.pierres.forEach((id) => { const p = PIERRES.find((x) => x.id === id); if (p) L.push(`  ${p.nom} — ${p.placement} · purification : ${p.purification}`); });
   }
   if (e.ordre.length) {
@@ -279,6 +292,7 @@ export function releve(e: Etat): string {
   }
   if (e.disemb) L.push(`Disembodied Entities : activé — Fonctions en rouge sur ${touches.length} srotas touché(s)`);
   Object.entries(e.choix1).forEach(([n, v]) => L.push(`${CHOIX_UNIQUE[n]?.titre} — ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) : ${v}`));
+  if (e.forteresses.length) L.push(`${FORTERESSES} : activé sur ${e.forteresses.map((n) => `${n} ${PAR_NO[n].texte_source} (${PAR_NO[n].srotas})`).join(", ")}`);
   if (Object.keys(e.emos).length) {
     L.push("Émotions (Emotion Code) :");
     Object.entries(e.emos).forEach(([n, v]) => L.push(`  ${n} ${PAR_NO[+n].texte_source} (${PAR_NO[+n].srotas}) ← ${v.join(", ")}`));
@@ -324,7 +338,7 @@ export function releve(e: Etat): string {
       });
     });
   }
-  if (e.parties.length) L.push(`Body Parts or System affected : ${e.parties.map((x) => (e.sous[x]?.length ? `${x} (${e.sous[x].join(", ")})` : x)).join(", ")}`);
+  if (e.parties.length) L.push(`Body Parts or System affected : ${e.parties.map((x) => libellePartie(e, x)).join(", ")}`);
   if (e.solution.length) {
     L.push(`Solution (validée) : ${e.solution.join(", ")}`);
     e.solution.forEach((n, i) => { const d = PAR_NO[n]; L.push(`  ${i + 1}. ${n} ${d.texte_source} — ${d.srotas} / ${COUCHES[d.couche_no]}`); });
@@ -391,9 +405,24 @@ export function choisirPartie(e: Etat, x: string, on: boolean): Etat {
   return {
     ...e,
     parties: on ? [...e.parties.filter((y) => y !== x), x] : e.parties.filter((y) => y !== x),
-    sous: on ? e.sous : sans(e.sous, x),
+    sous: on ? e.sous : Object.fromEntries(Object.entries(e.sous).filter(([k]) => k !== x && !k.startsWith(cleSousSous(x, "")))),
   };
 }
+
+/** Coche ou décoche un sous-choix ; décoché, ses cases du troisième niveau s'effacent. */
+export function choisirSous(e: Etat, x: string, s: string, on: boolean): Etat {
+  const sous = choisirDansListe(e.sous, x, s, on);
+  return { ...e, sous: on ? sous : sans(sous, cleSousSous(x, s)) };
+}
+
+/** Libellé d'un sous-choix avec sa rubrique du troisième niveau, ex. « Hidden [Underlying cause : Limiting Belief] ». */
+export function libelleSous(e: Etat, x: string, s: string): string {
+  const c = e.sous[cleSousSous(x, s)];
+  return c?.length && SOUS_SOUS[s] ? `${s} [${SOUS_SOUS[s].titre} : ${c.join(", ")}]` : s;
+}
+
+export const libellePartie = (e: Etat, x: string) =>
+  e.sous[x]?.length ? `${x} (${e.sous[x].map((s) => libelleSous(e, x, s)).join(", ")})` : x;
 
 let installee: Spec | null = null;
 /** Pose les données du décodeur. Appelée par l'écran (spec reçue de la page serveur) et par les tests. */
@@ -411,12 +440,14 @@ export function installerSpec(spec: Spec): void {
   EMO_SUR = spec.emotion_code.sur as number[];
   EMO_MAX = spec.emotion_code.max as number;
   CLE_CHROMA = spec.emotion_code.ou_exclusif as string;
+  FORTERESSES = spec.emotion_code.forteresses.bouton as string;
   PALETTE_URL = spec.emotion_code.lien_palette as string;
   CHARTE_EMOTIONS = spec.emotion_code.charte as RangEmotion[];
   PN = spec.programmes_negatifs.sur as Record<string, { value: string; label: string; category: string }[]>;
   LISTES = spec.listes.sur as Record<string, Liste[]>;
   PIERRES = spec.pierres.liste as Pierre[];
   NIVEAUX_CHARGE = spec.pierres.charge.niveaux as { des: number; texte: string; couleur: string }[];
+  CHARGES_MANUELLES = spec.pierres.charge.manuelle.niveaux as { id: string; texte: string; couleur: string }[];
   LECTURES = spec.lectures.sur as Record<string, Lecture[]>;
   REACT_TITRE = spec.reactivations.titre as string;
   REACT_SUR = spec.reactivations.sur as string[];
@@ -424,6 +455,7 @@ export function installerSpec(spec: Spec): void {
   CHOIX_UNIQUE = spec.choix_unique as Record<string, { titre: string; options: string[] }>;
   PARTIES = spec.body_parts_or_system_affected.liste as string[];
   SOUS_PARTIES = spec.body_parts_or_system_affected.sous_choix as Record<string, string[]>;
+  SOUS_SOUS = (spec.body_parts_or_system_affected.sous_sous_choix ?? {}) as Record<string, { titre: string; options: string[] }>;
   PAR_NO = Object.fromEntries(DONNEES.map((d) => [d.numero, d]));
   installee = spec;
 }

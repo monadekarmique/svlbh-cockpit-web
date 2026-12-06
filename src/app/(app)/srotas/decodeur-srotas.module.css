@@ -70,6 +70,9 @@
 .racine :global(.panneau.emo .rangemos) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 10px; }
 .racine :global(.panneau label) { display: block; white-space: nowrap; cursor: pointer; padding: 1px 0; }
 .racine :global(.panneau label.sous) { margin-left: 22px; color: #4b3a8a; }
+.racine :global(.panneau .soussous) { margin-left: 44px; padding-left: 8px; border-left: 2px solid #d9d0f2; }
+.racine :global(.panneau .sstitre) { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #7a6bb0; margin: 2px 0; }
+.racine :global(.panneau label.sous2) { color: #4b3a8a; }
 .racine :global(.panneau input:disabled) { opacity: .4; }
 .racine :global(.panneau .span) { column-span: all; }
 .racine :global(.panneau .rang) { column-span: all; font-weight: 700; color: var(--bleu); margin-top: 6px; border-top: 1px solid #eee; padding-top: 4px; }
@@ -85,6 +88,8 @@
 .racine :global(.puce.vert) { background: var(--sol); color: #fff; }
 .racine :global(.fpuce) { display: inline-block; margin: 2px 3px 0 35px; padding: 1px 8px; border-radius: 9px; background: #f4e3d0; color: #7a4515; font-size: 11px; }
 .racine :global(.fpuce.emo) { background: #e6e0f6; color: #4b3a8a; }
+.racine :global(button.forteresse) { display: inline-block; margin: 3px 3px 0 35px; padding: 2px 10px; border-radius: 10px; border: 1px solid #8a6a3a; background: #fff; color: #8a6a3a; font: inherit; font-size: 11px; cursor: pointer; }
+.racine :global(button.forteresse.on) { background: #6b4a1f; border-color: #6b4a1f; color: #fff; font-weight: 600; box-shadow: 0 0 0 2px #e9c98a; }
 .racine :global(.fpuce.pn) { background: #fde4e4; color: #8a1f1f; white-space: normal; }
 .racine :global(.menu.pn > button) { color: #8a1f1f; border-color: #f0c4c4; }
 .racine :global(.menu.pn.ouvert > button) { background: #8a1f1f; color: #fff; }
@@ -173,6 +178,9 @@
 .racine :global(.panneau.lecture .livre .lnav button:disabled) { opacity: .4; cursor: default; }
 .racine :global(.carte.pierres .pchar) { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
 .racine :global(.carte.pierres .pchar span) { color: #999; }
+.racine :global(.carte.pierres .pniv) { display: flex; gap: 6px; flex-wrap: wrap; margin: -2px 0 10px; }
+.racine :global(.carte.pierres .pniv button) { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid; background: #fff; cursor: pointer; }
+.racine :global(.carte.pierres .pniv button.on) { color: #fff; font-weight: 600; }
 .racine :global(.carte.pierres .pgrille) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .racine :global(.carte.pierres .pierre) { background: #f6f5fa; border-radius: 8px; padding: 6px 8px; font-size: 12px; border: 1px solid transparent; }
 .racine :global(.carte.pierres .pierre.prise) { background: #f6eaf1; border-color: #b9739a; }

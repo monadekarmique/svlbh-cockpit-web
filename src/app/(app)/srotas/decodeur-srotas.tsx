@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LECTURES, PIERRES, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SROTAS,
+  FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -525,6 +525,9 @@ function Decodeur() {
                                       </div>
                                     ))}
                                   </Menu>
+                                  <button type="button" className={`forteresse ${e.forteresses.includes(n) ? "on" : ""}`} aria-pressed={e.forteresses.includes(n)}
+                                    title={e.forteresses.includes(n) ? "Désactiver" : "Activer : il s'agit d'émotions forteresses"}
+                                    onClick={() => setE((x) => basculerForteresse(x, n))}>🏰 {FORTERESSES}</button>
                                   {L.map((x) => <span key={x} className="fpuce emo">{x}</span>)}
                                 </>
                               );
@@ -612,8 +615,20 @@ function Decodeur() {
             <h2><button type="button" className="volet" onClick={() => setPierresFermees((x) => !x)} title={pierresFermees ? "Ouvrir le volet" : "Fermer le volet"}>
               <span>{pierresFermees ? "▸" : "▾"}</span> Pierres</button></h2>
             {(() => { const c = charge(e); return (
-              <div className="pchar"><b style={{ color: c.couleur }}>{c.texte}</b><span>{e.pierres.length} sélectionnée(s)</span></div>
+              <div className="pchar"><b style={{ color: c.couleur }}>{c.texte}</b><span>{c.manuelle ? "choisie · " : "comptée · "}{e.pierres.length} sélectionnée(s)</span></div>
             ); })()}
+            {!pierresFermees && (
+              <div className="pniv" role="group" aria-label="Charge choisie à la main">
+                {CHARGES_MANUELLES.map((m) => {
+                  const on = e.chargeManuelle === m.id;
+                  return (
+                    <button key={m.id} type="button" className={on ? "on" : ""} style={on ? { background: m.couleur, borderColor: m.couleur } : { color: m.couleur, borderColor: m.couleur }}
+                      title={on ? "Revenir à la charge comptée" : m.texte}
+                      onClick={() => setE((y) => ({ ...y, chargeManuelle: on ? "" : m.id }))}>{m.texte.replace(/^(⚡️|⚠️) /, "").replace(/^Charge /, "")}</button>
+                  );
+                })}
+              </div>
+            )}
             {pierresFermees ? (e.pierres.length > 0 && <div className="pchoisies">{e.pierres.map((id) => PIERRES.find((p) => p.id === id)?.nom).filter(Boolean).join(" · ")}</div>) : (
             <div className="pgrille">
               {PIERRES.map((p) => {
@@ -740,14 +755,25 @@ function Decodeur() {
                 <div key={x}>
                   <label><input type="checkbox" checked={e.parties.includes(x)} onChange={(v) => setE((y) => choisirPartie(y, x, v.target.checked))} /> {x}</label>
                   {(SOUS_PARTIES[x] ?? []).map((s) => (
-                    <label key={s} className="sous"><input type="checkbox" disabled={!e.parties.includes(x)} checked={(e.sous[x] ?? []).includes(s)}
-                      onChange={(v) => setE((y) => ({ ...y, sous: choisirDansListe(y.sous, x, s, v.target.checked) }))} /> {s}</label>
+                    <div key={s}>
+                      <label className="sous"><input type="checkbox" disabled={!e.parties.includes(x)} checked={(e.sous[x] ?? []).includes(s)}
+                        onChange={(v) => setE((y) => choisirSous(y, x, s, v.target.checked))} /> {s}</label>
+                      {SOUS_SOUS[s] && (
+                        <div className="soussous">
+                          <div className="sstitre">{SOUS_SOUS[s].titre}</div>
+                          {SOUS_SOUS[s].options.map((c) => (
+                            <label key={c} className="sous2"><input type="checkbox" disabled={!(e.sous[x] ?? []).includes(s)} checked={(e.sous[cleSousSous(x, s)] ?? []).includes(c)}
+                              onChange={(v) => setE((y) => ({ ...y, sous: choisirDansListe(y.sous, cleSousSous(x, s), c, v.target.checked) }))} /> {c}</label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               ))}
             </Menu>
             <div style={{ marginTop: 6 }}>
-              {e.parties.length ? e.parties.map((x) => <span key={x} className="fpuce partie">{e.sous[x]?.length ? `${x} : ${e.sous[x].join(", ")}` : x}</span>) : <span className="vide">—</span>}
+              {e.parties.length ? e.parties.map((x) => <span key={x} className="fpuce partie">{libellePartie(e, x)}</span>) : <span className="vide">—</span>}
             </div>
           </div>
 
