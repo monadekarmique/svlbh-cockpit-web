@@ -90,7 +90,7 @@ test("Hidden › Underlying cause : deux cases, au relevé, effacées avec Hidde
 });
 
 test("Pierres : la charge choisie à la main prime sur le compte et va au relevé", () => {
-  assert.deepEqual(D.CHARGES_MANUELLES.map((x) => x.id), ["legere", "moderee", "haute", "ultra"]);
+  assert.deepEqual(D.CHARGES_MANUELLES.map((x) => x.id), ["legere", "moderee", "haute", "ultra", "submergee"]);
   let e = D.ajouterBlocages(D.etatVide(), [5]);
   assert.equal(D.charge(e).manuelle, false);
   e = { ...e, chargeManuelle: "ultra" };

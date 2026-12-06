@@ -625,7 +625,7 @@ function Decodeur() {
                   return (
                     <button key={m.id} type="button" className={on ? "on" : ""} style={on ? { background: m.couleur, borderColor: m.couleur } : { color: m.couleur, borderColor: m.couleur }}
                       title={on ? "Revenir à la charge comptée" : m.texte}
-                      onClick={() => setE((y) => ({ ...y, chargeManuelle: on ? "" : m.id }))}>{m.texte.replace(/^(⚡️|⚠️) /, "").replace(/^Charge /, "")}</button>
+                      onClick={() => setE((y) => ({ ...y, chargeManuelle: on ? "" : m.id }))}>{m.texte.replace(/^.*Charge /u, "")}</button>
                   );
                 })}
               </div>
