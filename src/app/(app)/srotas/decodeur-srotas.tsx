@@ -277,7 +277,8 @@ function ArbreWuShen({ n, w, e, setE }: { n: number; w: WuShen; e: Etat; setE: (
 function charger(): Etat {
   try {
     const s = localStorage.getItem(CLE);
-    if (s) return { ...etatVide(), ...JSON.parse(s) };
+    // « UNexpressed » corrigé en « Unexpressed » le 06.12 : une séance gardée avant garde sa case cochée.
+    if (s) return { ...etatVide(), ...JSON.parse(s.replaceAll('"UNexpressed"', '"Unexpressed"')) };
   } catch { /* séance illisible : on repart à vide */ }
   return etatVide();
 }
