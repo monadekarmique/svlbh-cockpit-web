@@ -85,9 +85,8 @@ export const APPRENANTES: Participant[] = [
     },
   },
   { name: "Paola", tier: "parcours-passif", emoji: "🌺" },
-  // Duplication de Paola pour Myriam Blal (apprenante ST2 passive).
-  // DEC Patrick 2026-05-29.
-  { name: "Myriam Blal", tier: "parcours-passif", emoji: "🪷" },
+  // Myriam Blal (apprenante ST2 passive, 29.05) retirée : Patrick, 07.12.2026, « On peut supprimer les St2 passives Myriam Blal et
+  // Ildiko Togni-Kosma ». Sa ligne de palier en base (apprenante_tier) reste, sans effet tant que le nom n'est pas dans cette liste.
   {
     name: "Julie Bays", tier: "formation", emoji: "🌷", desa_active: true,
     nsb_familial: { count: 1, description: "Son compagnon" },
@@ -99,9 +98,7 @@ export const APPRENANTES: Participant[] = [
   },
   { name: "Sarah Bays", tier: "formation", emoji: "🌻", desa_active: true },
   { name: "Béatrice Pathey", tier: "cercle-akashique", emoji: "🌌" },
-  // Duplication de Béatrice Pathey pour Ildiko Togni-Kosma (apprenante
-  // ST1 Passive). DEC Patrick 2026-05-29.
-  { name: "Ildiko Togni-Kosma", tier: "cercle-akashique", emoji: "🌠" },
+  // Ildiko Togni-Kosma (affichée en ST2 passive par son palier en base, 30.05) retirée : même mot de Patrick du 07.12.2026.
   // Apprenantes ST3 actives. DEC Patrick 2026-10-25 : « je ne vois pas
   // Fabienne Carrard dans Apprenantes ST3 actives ni Giulia Sonderegger ».
   { name: "Fabienne Carrard", tier: "st3-active", emoji: "🌹" },
