@@ -212,6 +212,16 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     group: "owner",
   },
   {
+    href: "/suppressions-compte",
+    label: "Suppressions de compte",
+    navLabel: "Suppressions",
+    icon: "🗑️",
+    // Patrick, 08.12.2026 : « comment puis-savoir si qqn a appuyé sur le bouton supprimer mon compte ? », puis « oui ».
+    desc: "Chaque appui sur « Supprimer mon compte » dans une app : les demandes ouvertes et les jours qui restent",
+    color: "#B91C1C",
+    group: "owner",
+  },
+  {
     href: "/semaine-acceleration",
     label: "Semaine d'accélération · auteur",
     navLabel: "Semaine d'accélération",
