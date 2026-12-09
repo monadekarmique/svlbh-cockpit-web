@@ -101,7 +101,8 @@ export const APPRENANTES: Participant[] = [
   // Ildiko Togni-Kosma (affichée en ST2 passive par son palier en base, 30.05) retirée : même mot de Patrick du 07.12.2026.
   // Apprenantes ST3 actives. DEC Patrick 2026-10-25 : « je ne vois pas
   // Fabienne Carrard dans Apprenantes ST3 actives ni Giulia Sonderegger ».
-  { name: "Fabienne Carrard", tier: "st3-active", emoji: "🌹" },
+  // Fabienne Carrard retirée : Patrick, 09.12.2026, « Fabienne est ST3 revoked - elle ne doit donc plus s'afficher dans les
+  // apprenantes ST3 actives sur cockpit » (profil REVOKED depuis le 08.12). Sa ligne apprenante_tier reste, sans effet hors de la liste.
   { name: "Giulia Sonderegger", tier: "st3-active", emoji: "🌿" },
 ];
 
