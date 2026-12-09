@@ -92,7 +92,9 @@ export default async function SavoirsDigisha({
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-[96rem] px-4 py-8">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-8">
+      <div className="min-w-0">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Savoirs de DiGiSha</h1>
         <p className="mt-1 text-sm text-neutral-500">
@@ -146,19 +148,6 @@ export default async function SavoirsDigisha({
       <h2 className="mb-1 text-xl font-semibold">Ce que DiGiSha sait</h2>
 
       <section className="mb-10">
-        <h3 className="mb-1 text-lg font-semibold">Les savoirs des apps</h3>
-        <p className="mb-3 text-sm text-neutral-500">
-          Les tables codées dans tes apps, copiées telles quelles ; DiGiSha les consulte par son outil, à partir du stade de
-          chaque version. Lu sur le serveur DiGiSha{serveur.commit ? ` (version ${serveur.commit})` : ""}.
-        </p>
-        {serveur.erreur ? (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 ring-1 ring-rose-200">{serveur.erreur}</p>
-        ) : (
-          <SavoirsApps savoirs={serveur.savoirs} />
-        )}
-      </section>
-
-      <section className="mb-10">
         <h3 className="mb-1 text-lg font-semibold">Le lexique — {lexique.length} terme{lexique.length > 1 ? "s" : ""}</h3>
         <p className="mb-3 text-sm text-neutral-500">Tes réponses, tes corrections et les termes exclus ; donné à DiGiSha à chaque tour.</p>
         <details className="rounded-lg ring-1 ring-neutral-200">
@@ -199,6 +188,22 @@ export default async function SavoirsDigisha({
           ))}
         </ul>
       </section>
+      </div>
+
+      {/* ── À DROITE : les savoirs de DiGiSha, à filtrer pendant qu'on répond ── */}
+      <aside className="mt-10 lg:sticky lg:top-4 lg:mt-0 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+        <h2 className="mb-1 text-lg font-semibold">Les savoirs de DiGiSha</h2>
+        <p className="mb-3 text-xs text-neutral-500">
+          Les tables codées dans tes apps, copiées telles quelles, et le lexique ; DiGiSha les consulte à partir du stade
+          de chaque version. Lu sur le serveur DiGiSha{serveur.commit ? ` (version ${serveur.commit})` : ""}.
+        </p>
+        {serveur.erreur ? (
+          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 ring-1 ring-rose-200">{serveur.erreur}</p>
+        ) : (
+          <SavoirsApps savoirs={serveur.savoirs} lexique={lexique} />
+        )}
+      </aside>
+      </div>
     </main>
   );
 }
