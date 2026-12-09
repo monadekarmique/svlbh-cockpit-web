@@ -14,7 +14,7 @@ import Link from "next/link";
 import { requireSt6 } from "@/lib/owner-gate";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SavoirsApps, TermesAConstruire, type SavoirApp, type TermeOuvert } from "./savoirs-client";
+import { SavoirsApps, TermesAConstruire, Texte, type SavoirApp, type TermeOuvert } from "./savoirs-client";
 
 export const metadata: Metadata = { title: "Admin · Savoirs de DiGiSha" };
 export const dynamic = "force-dynamic";
@@ -156,7 +156,7 @@ export default async function SavoirsDigisha({
             {lexique.map((l, i) => (
               <div key={l.terme + i} className="grid grid-cols-1 gap-1 px-3 py-2 sm:grid-cols-[14rem_1fr_5rem]">
                 <dt className="font-medium">{l.terme}</dt>
-                <dd className="whitespace-pre-line text-neutral-700">{l.explication}</dd>
+                <dd className="whitespace-pre-line text-neutral-700"><Texte texte={l.explication} /></dd>
                 <dd className="text-xs text-neutral-400 sm:text-right">{date(l.appris_le)}</dd>
               </div>
             ))}

@@ -1,9 +1,10 @@
 "use client";
 
 // Savoirs de DiGiSha — la partie qui se manipule : parcourir les savoirs des apps, répondre aux termes à apprendre.
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { exclureTerme, malInterpreteTerme, repondreTerme, type Resultat } from "./actions";
 import { gesteEntree, sautDeLigne } from "@/lib/digisha-saisie";
+import { morceaux, poserLigneGoogle } from "@/lib/liens";
 
 export type Entree = { cle: string | number; genre?: string; statut?: unknown; [k: string]: unknown };
 export type Version = { stade: number; app: string; nom: string; source: string; commit: string; entrees: Entree[] };
@@ -15,6 +16,18 @@ export type TermeOuvert = {
 };
 
 const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Un texte dont les adresses http(s) sont cliquables (s'ouvrent dans un nouvel onglet). */
+export function Texte({ texte }: { texte: string }) {
+  return (
+    <>
+      {morceaux(texte).map((m, i) => m.lien ? (
+        <a key={i} href={m.lien} target="_blank" rel="noopener noreferrer"
+          className="break-all text-violet-700 underline hover:text-violet-900">{m.texte}</a>
+      ) : <span key={i}>{m.texte}</span>)}
+    </>
+  );
+}
 
 function Valeur({ v }: { v: unknown }) {
   if (v === null || v === undefined) return <span className="text-neutral-400">—</span>;
@@ -31,7 +44,7 @@ function Valeur({ v }: { v: unknown }) {
       </dl>
     );
   }
-  return <span className="whitespace-pre-line">{String(v)}</span>;
+  return <span className="whitespace-pre-line"><Texte texte={String(v)} /></span>;
 }
 
 export type TermeDuLexique = { terme: string; explication: string; appris_le: string | null };
@@ -77,7 +90,7 @@ export function SavoirsApps({ savoirs, lexique = [] }: { savoirs: Record<string,
               {lex.slice(0, f ? 80 : 400).map((l, i) => (
                 <div key={l.terme + i} className="py-1.5">
                   <dt className="font-medium">{l.terme}</dt>
-                  <dd className="whitespace-pre-line text-neutral-700">{l.explication}</dd>
+                  <dd className="whitespace-pre-line text-neutral-700"><Texte texte={l.explication} /></dd>
                 </div>
               ))}
             </dl>
@@ -147,6 +160,15 @@ export function TermesAConstruire({ termes }: { termes: TermeOuvert[] }) {
 
 function Terme({ t }: { t: TermeOuvert }) {
   const [texte, setTexte] = useState(t.proposition ?? "");
+  const zone = useRef<HTMLTextAreaElement>(null);
+  // 🔎 : un lien de recherche Google sur le texte sélectionné (ou, sans sélection, sur le terme), posé au curseur
+  const poserGoogle = () => {
+    const z = zone.current;
+    const debut = z?.selectionStart ?? texte.length, fin = z?.selectionEnd ?? texte.length;
+    const r = poserLigneGoogle(texte, debut, fin, texte.slice(debut, fin).trim() || t.terme);
+    setTexte(r.texte);
+    requestAnimationFrame(() => { z?.focus(); z?.setSelectionRange(r.curseur, r.curseur); });
+  };
   const [res, setRes] = useState<Resultat | null>(null);
   const [enCours, demarrer] = useTransition();
   const agir = (geste: () => Promise<Resultat>) => demarrer(async () => setRes(await geste()));
@@ -173,7 +195,7 @@ function Terme({ t }: { t: TermeOuvert }) {
         <div className="mt-2 text-emerald-800">✓ {res?.message}</div>
       ) : (
         <div className="mt-2 space-y-2">
-          <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={4} maxLength={4000}
+          <textarea ref={zone} value={texte} onChange={(e) => setTexte(e.target.value)} rows={4} maxLength={4000}
             onKeyDown={(e) => {
               // la règle de DiGiSha : ↩ apprend, ⌘↩ (Ctrl+↩, ⌥↩) va à la ligne, ⇧↩ reste le saut du champ
               const geste = gesteEntree({
@@ -190,6 +212,9 @@ function Terme({ t }: { t: TermeOuvert }) {
           <div className="flex flex-wrap gap-2">
             <button disabled={enCours || !texte.trim()} onClick={() => agir(() => repondreTerme(t.id, texte))}
               className="rounded-lg bg-violet-700 px-3 py-1.5 text-white disabled:opacity-40">Apprendre à DiGiSha</button>
+            <button type="button" disabled={enCours} onClick={poserGoogle}
+              title="Pose au curseur un lien de recherche Google sur le texte sélectionné, ou sur le terme"
+              className="rounded-lg px-3 py-1.5 ring-1 ring-neutral-300 disabled:opacity-40">🔎 Lien Google</button>
             <button disabled={enCours} onClick={() => agir(() => exclureTerme(t.id))}
               className="rounded-lg px-3 py-1.5 ring-1 ring-neutral-300 disabled:opacity-40">Terme exclu</button>
             <button disabled={enCours} onClick={() => agir(() => malInterpreteTerme(t.id))}
