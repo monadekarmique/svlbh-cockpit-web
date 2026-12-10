@@ -9,12 +9,20 @@
 //   3. les fiches du savoir — la table digisha_savoir (passage des 2 h : fils, groupes, DiGiSha, relectures).
 // Ce qui est à construire : les termes que DiGiSha a dit ne pas savoir (digisha_a_apprendre ouverts) et les entrées des
 // savoirs des apps qui portent un « statut » non validé (ex. les ponts du décodeur des srotas, « pas encore validés »).
+//
+// 10.12.2026 — Patrick : « la page est d'une experience utilsiateur médiocre », puis « oui » aux cinq changements. Mesuré
+// ce soir-là dans son navigateur (1400 × 754) : 8 200 px de haut, 99 boutons, le champ « Ajouter au lexique » à 6 090 px.
+// Désormais quatre onglets (l'adresse garde l'onglet), une question à la fois, le lexique avec son champ en haut,
+// « À valider » groupé par savoir ; le panneau de droite reste, collé sous la barre du cockpit.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSt6 } from "@/lib/owner-gate";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { AjouterAuLexique, SavoirsApps, TermesAConstruire, Texte, type SavoirApp, type TermeOuvert } from "./savoirs-client";
+import { grouperAValider, ongletDe } from "@/lib/digisha-savoirs-page";
+import {
+  AApprendre, LexiqueOnglet, Onglets, PanneauDroit, SavoirsApps, type SavoirApp, type TermeOuvert,
+} from "./savoirs-client";
 
 export const metadata: Metadata = { title: "Admin · Savoirs de DiGiSha" };
 export const dynamic = "force-dynamic";
@@ -52,14 +60,12 @@ async function savoirsDuServeur(): Promise<{ savoirs: Record<string, SavoirApp>;
   }
 }
 
-const date = (s: string | null) =>
-  s ? new Date(s).toLocaleString("fr-CH", { timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "2-digit" }) : "—";
-
 export default async function SavoirsDigisha({
   searchParams,
 }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireSt6();
-  const q = String((await searchParams).q ?? "").trim();
+  const params = await searchParams;
+  const q = String(params.q ?? "").trim();
   const sb = createAdminClient();
   const compte = (statut: string) =>
     sb.from("digisha_a_apprendre").select("id", { count: "exact", head: true }).eq("statut", statut);
@@ -86,154 +92,112 @@ export default async function SavoirsDigisha({
     ((lignes ?? []) as TermeOuvert[]).map((t) => ({ ...t, ou: STATUT_TERME[t.statut] ?? t.statut }));
   const termes = avecLieu(ouverts.data);
   const releve = avecLieu(releves.data);
-  const nbSeries = termes.filter((t) => Array.isArray(t.elements)).length;
   const nbSavoirs = Object.keys(serveur.savoirs).length;
   const nbEntrees = Object.values(serveur.savoirs)
     .reduce((n, s) => n + s.versions.reduce((m, v) => m + v.entrees.length, 0), 0);
   const nbFiches = parType.reduce((n, r) => n + (r.count ?? 0), 0);
+  const aValider = grouperAValider(serveur.savoirs);
+  const nAValider = aValider.reduce((n, a) => n + a.entrees.length, 0);
+  const bilan = `Déjà appris ${nApprise.count ?? 0} · écartés ${nEcartee.count ?? 0} · mauvaise interprétation ${nMal.count ?? 0}.`;
 
-  // À valider : les entrées des savoirs des apps qui portent un statut écrit par leur auteur (« pas encore validés »…)
-  const aValider: { savoir: string; titre: string; statut: string; cles: string[] }[] = [];
-  for (const [id, s] of Object.entries(serveur.savoirs)) {
-    const parStatut = new Map<string, string[]>();
-    for (const v of s.versions) for (const e of v.entrees) {
-      if (typeof e.statut === "string" && e.statut.trim()) parStatut.set(e.statut, [...(parStatut.get(e.statut) ?? []), String(e.cle)]);
-    }
-    for (const [statut, cles] of parStatut) aValider.push({ savoir: id, titre: s.titre, statut, cles });
-  }
+  const valider = (
+    <div>
+      <p className="mb-3 text-sm text-neutral-500">
+        Dans les savoirs des apps : écrit, mais pas encore validé par toi. Chaque entrée garde la mention de sa source.
+      </p>
+      {serveur.erreur ? (
+        <p className="text-sm text-neutral-500">Savoirs des apps illisibles (voir à droite).</p>
+      ) : aValider.length === 0 ? (
+        <p className="text-sm text-neutral-500">Rien : aucune entrée ne porte de mention d&apos;attente.</p>
+      ) : (
+        <div className="space-y-3">
+          {aValider.map((a) => (
+            <section key={a.savoir} className="rounded-lg bg-white p-3 ring-1 ring-amber-200">
+              <h3 className="font-medium">
+                {a.titre}{" "}
+                <span className="text-xs font-normal text-neutral-500">— {a.entrees.length} entrée{a.entrees.length > 1 ? "s" : ""}</span>
+              </h3>
+              <ul className="mt-1 divide-y divide-amber-100 text-sm">
+                {a.entrees.map((e) => (
+                  <li key={e.cle + e.statut} className="flex gap-3 py-1">
+                    <span className="min-w-[7rem] shrink-0 font-medium">{e.cle}</span>
+                    <span className="text-amber-900">« {e.statut} »</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const lesFiches = (
+    <div>
+      <p className="mb-3 text-sm text-neutral-500">
+        {Object.values(TYPES_FICHE).map((l, i) => `${l} ${parType[i].count ?? 0}`).join(" · ")}. Versées toutes les
+        deux heures ; DiGiSha y cherche quand une question les touche.
+      </p>
+      <form className="mb-3 flex gap-2" action="/admin/digisha/savoirs">
+        <input type="hidden" name="onglet" value="fiches" />
+        <input name="q" defaultValue={q} placeholder="Chercher dans les fiches (ex. Prāna, thyroïde, Lfem)"
+          className="w-full rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-neutral-300" />
+        <button className="rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white">Chercher</button>
+      </form>
+      <p className="mb-2 text-xs text-neutral-500">
+        {q ? `${(fiches.data ?? []).length} fiche(s) pour « ${q} » (30 au plus)` : "Les 12 dernières fiches versées"}
+        {fiches.error ? ` — recherche refusée : ${fiches.error.message}` : ""}
+      </p>
+      <ul className="space-y-2 text-sm">
+        {((fiches.data ?? []) as Fiche[]).map((f) => (
+          <li key={f.id} className="rounded-lg bg-white p-3 ring-1 ring-neutral-200">
+            <div className="mb-1 text-xs text-neutral-400">{f.jour ?? "—"} · {TYPES_FICHE[f.source_type ?? ""] ?? f.source_type}</div>
+            <div className="whitespace-pre-line text-neutral-800">{f.texte.length > 700 ? f.texte.slice(0, 700) + " …" : f.texte}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   return (
-    <main className="mx-auto max-w-[96rem] px-4 py-8">
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-8">
-      <div className="min-w-0">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Savoirs de DiGiSha</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Ce que DiGiSha sait, lu là où DiGiSha le lit — et ce qui reste à construire. Mesuré à l&apos;ouverture de la page.{" "}
-          <Link href="/admin/digisha" className="underline">Moniteur des échanges</Link>
-        </p>
-      </header>
+    <main className="mx-auto max-w-[96rem] px-4 py-6">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-8">
+        <div className="min-w-0">
+          <header className="mb-4">
+            <h1 className="text-2xl font-semibold tracking-tight">Savoirs de DiGiSha</h1>
+            <p className="mt-1 text-sm text-neutral-500">
+              Ce que DiGiSha sait et ce qui reste à lui apprendre, lu à l&apos;ouverture de la page.{" "}
+              <Link href="/admin/digisha" className="underline">Moniteur des échanges</Link>
+            </p>
+          </header>
+          <Onglets
+            initial={ongletDe(params.onglet)}
+            comptes={{
+              apprendre: String(termes.length), lexique: String(lexique.length),
+              valider: String(nAValider), fiches: nbFiches.toLocaleString("fr-CH"),
+            }}
+            panneaux={{
+              apprendre: <AApprendre termes={termes} releve={releve} bilan={bilan} />,
+              lexique: <LexiqueOnglet lexique={lexique} ouverts={[...termes, ...releve].map((t) => ({ terme: t.terme, statut: t.statut }))} />,
+              valider,
+              fiches: lesFiches,
+            }}
+          />
+        </div>
 
-      <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {[
-          { k: "Savoirs des apps", v: serveur.erreur ? "—" : `${nbSavoirs} · ${nbEntrees} entrées` },
-          { k: "Lexique", v: String(lexique.length) },
-          { k: "Fiches du savoir", v: String(nbFiches) },
-          { k: "Questions · séries", v: `${termes.length - nbSeries} · ${nbSeries}` },
-          { k: "À valider", v: String(aValider.reduce((n, a) => n + a.cles.length, 0)) },
-        ].map((c) => (
-          <div key={c.k} className="rounded-xl bg-neutral-50 p-4 ring-1 ring-neutral-200">
-            <div className="text-xs uppercase tracking-wide text-neutral-500">{c.k}</div>
-            <div className="mt-1 text-xl font-semibold tabular-nums">{c.v}</div>
-          </div>
-        ))}
-      </section>
-
-      {/* ── À CONSTRUIRE ─────────────────────────────────────────────────── */}
-      <h2 className="mb-1 text-xl font-semibold">À construire</h2>
-      <p className="mb-4 text-sm text-neutral-500">
-        Les questions nées dans les séances d&apos;autres personnes, et les séries : une table à remplir une fois, au lieu
-        d&apos;une question par élément. Le plus demandé d&apos;abord. Ta réponse entre au lexique (DiGiSha la lit au plus
-        tard 5 minutes après) ; « Terme exclu » ne revient plus. Déjà appris {nApprise.count ?? 0} · écartés{" "}
-        {nEcartee.count ?? 0} · mauvaise interprétation {nMal.count ?? 0}.
-      </p>
-      <TermesAConstruire termes={termes} />
-
-      {/* Le relevé : ce que Patrick emploie dans ses propres séances et que DiGiSha ne connaît pas. Compté, pas demandé ;
-          le jour où une autre personne bute sur le même terme, il monte dans les questions. */}
-      <details className="mt-6 rounded-lg p-3 ring-1 ring-neutral-200">
-        <summary className="cursor-pointer text-sm font-semibold">
-          Relevé de tes séances — {releve.length} terme{releve.length > 1 ? "s" : ""} que tu emploies et que DiGiSha ne
-          connaît pas
-        </summary>
-        <p className="mb-3 mt-2 text-sm text-neutral-500">
-          Comptés, pas demandés : le plus fréquent d&apos;abord. Tu peux en définir un quand tu veux ; il devient une
-          question de lui-même le jour où une autre personne en a besoin.
-        </p>
-        <TermesAConstruire termes={releve} vide="Rien au relevé." />
-      </details>
-
-      <section className="mb-10 mt-8">
-        <h3 className="mb-2 text-lg font-semibold">Dans les savoirs des apps : écrit mais pas encore validé par toi</h3>
-        {aValider.length === 0 ? (
-          <p className="text-sm text-neutral-500">{serveur.erreur ? "Savoirs des apps illisibles (voir plus bas)." : "Rien : aucune entrée ne porte de statut en attente."}</p>
-        ) : (
-          <ul className="space-y-3 text-sm">
-            {aValider.map((a) => (
-              <li key={a.savoir + a.statut} className="rounded-lg bg-amber-50 p-3 ring-1 ring-amber-200">
-                <div className="font-medium">{a.titre} — {a.cles.length} entrée{a.cles.length > 1 ? "s" : ""}</div>
-                <div className="text-amber-900">« {a.statut} »</div>
-                <div className="mt-1 text-neutral-600">{a.cles.join(" · ")}</div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* ── CE QUE DiGiSha SAIT ──────────────────────────────────────────── */}
-      <h2 className="mb-1 text-xl font-semibold">Ce que DiGiSha sait</h2>
-
-      <section className="mb-10">
-        <h3 className="mb-1 text-lg font-semibold">Le lexique — {lexique.length} terme{lexique.length > 1 ? "s" : ""}</h3>
-        <p className="mb-3 text-sm text-neutral-500">
-          Tes réponses, tes corrections, ce que tu ajoutes ici et les termes exclus ; donné à DiGiSha à chaque tour, pour
-          toutes les personnes et à tous les stades. Il porte les définitions courtes ; un long texte ou un savoir réservé à
-          un stade entre par les savoirs des apps.
-        </p>
-        <AjouterAuLexique />
-        <details className="rounded-lg ring-1 ring-neutral-200">
-          <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Ouvrir le lexique</summary>
-          <dl className="divide-y divide-neutral-100 text-sm">
-            {lexique.map((l, i) => (
-              <div key={l.terme + i} className="grid grid-cols-1 gap-1 px-3 py-2 sm:grid-cols-[14rem_1fr_5rem]">
-                <dt className="font-medium">{l.terme}</dt>
-                <dd className="whitespace-pre-line text-neutral-700"><Texte texte={l.explication} /></dd>
-                <dd className="text-xs text-neutral-400 sm:text-right">{date(l.appris_le)}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </section>
-
-      <section className="mb-10">
-        <h3 className="mb-1 text-lg font-semibold">Les fiches du savoir — {nbFiches}</h3>
-        <p className="mb-3 text-sm text-neutral-500">
-          {Object.values(TYPES_FICHE).map((l, i) => `${l} ${parType[i].count ?? 0}`).join(" · ")}. Versées toutes les
-          deux heures ; DiGiSha y cherche quand une question les touche.
-        </p>
-        <form className="mb-3 flex gap-2" action="/admin/digisha/savoirs">
-          <input name="q" defaultValue={q} placeholder="Chercher dans les fiches (ex. Prāna, thyroïde, Lfem)"
-            className="w-full rounded-lg px-3 py-2 text-sm ring-1 ring-neutral-300" />
-          <button className="rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white">Chercher</button>
-        </form>
-        <p className="mb-2 text-xs text-neutral-500">
-          {q ? `${(fiches.data ?? []).length} fiche(s) pour « ${q} » (30 au plus)` : "Les 12 dernières fiches versées"}
-          {fiches.error ? ` — recherche refusée : ${fiches.error.message}` : ""}
-        </p>
-        <ul className="space-y-2 text-sm">
-          {((fiches.data ?? []) as Fiche[]).map((f) => (
-            <li key={f.id} className="rounded-lg p-3 ring-1 ring-neutral-200">
-              <div className="mb-1 text-xs text-neutral-400">{f.jour ?? "—"} · {TYPES_FICHE[f.source_type ?? ""] ?? f.source_type}</div>
-              <div className="whitespace-pre-line text-neutral-800">{f.texte.length > 700 ? f.texte.slice(0, 700) + " …" : f.texte}</div>
-            </li>
-          ))}
-        </ul>
-      </section>
-      </div>
-
-      {/* ── À DROITE : les savoirs de DiGiSha, à filtrer pendant qu'on répond ── */}
-      <aside className="mt-10 lg:sticky lg:top-4 lg:mt-0 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
-        <h2 className="mb-1 text-lg font-semibold">Les savoirs de DiGiSha</h2>
-        <p className="mb-3 text-xs text-neutral-500">
-          Les tables codées dans tes apps, copiées telles quelles, et le lexique ; DiGiSha les consulte à partir du stade
-          de chaque version. Lu sur le serveur DiGiSha{serveur.commit ? ` (version ${serveur.commit})` : ""}.
-        </p>
-        {serveur.erreur ? (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 ring-1 ring-rose-200">{serveur.erreur}</p>
-        ) : (
-          <SavoirsApps savoirs={serveur.savoirs} lexique={lexique} />
-        )}
-      </aside>
+        {/* À DROITE : les savoirs de DiGiSha, à filtrer pendant qu'on répond (Patrick, 09.12.2026) */}
+        <PanneauDroit>
+          <h2 className="mb-1 text-lg font-semibold">Les savoirs de DiGiSha</h2>
+          <p className="mb-3 text-xs text-neutral-500">
+            {serveur.erreur ? "" : `${nbSavoirs} savoirs, ${nbEntrees.toLocaleString("fr-CH")} entrées copiées telles quelles des apps, et le lexique. `}
+            DiGiSha les consulte à partir du stade de chaque version. Serveur DiGiSha{serveur.commit ? ` ${serveur.commit}` : ""}.
+          </p>
+          {serveur.erreur ? (
+            <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 ring-1 ring-rose-200">{serveur.erreur}</p>
+          ) : (
+            <SavoirsApps savoirs={serveur.savoirs} lexique={lexique} />
+          )}
+        </PanneauDroit>
       </div>
     </main>
   );
