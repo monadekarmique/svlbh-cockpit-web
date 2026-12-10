@@ -2,7 +2,7 @@
 
 // Savoirs de DiGiSha — la partie qui se manipule : parcourir les savoirs des apps, répondre aux termes à apprendre.
 import { useMemo, useRef, useState, useTransition } from "react";
-import { exclureTerme, malInterpreteTerme, repondreTerme, type Resultat } from "./actions";
+import { ajouterAuLexique, exclureTerme, malInterpreteTerme, repondreTerme, type Resultat, type ResultatAjout } from "./actions";
 import { gesteEntree, sautDeLigne } from "@/lib/digisha-saisie";
 import { morceaux, poserLigneGoogle } from "@/lib/liens";
 
@@ -143,6 +143,69 @@ function Savoir({ id, s, f, ouvert = false }: { id: string; s: SavoirApp; f: str
         ))}
       </div>
     </details>
+  );
+}
+
+// « Ajouter au lexique » (Patrick, 10.12.2026 : « oui ajoute ce champ ajouter au lexique ») : un terme que DiGiSha n'a pas
+// demandé, et sa définition avec ses mots. Un terme déjà au lexique montre sa définition actuelle : rien n'est remplacé
+// avant « Remplacer par ta définition ».
+export function AjouterAuLexique() {
+  const [terme, setTerme] = useState("");
+  const [texte, setTexte] = useState("");
+  const [res, setRes] = useState<ResultatAjout | null>(null);
+  const [enCours, demarrer] = useTransition();
+  const zone = useRef<HTMLTextAreaElement>(null);
+  const pret = !enCours && !!terme.trim() && !!texte.trim();
+  const envoyer = (remplacer = false) => demarrer(async () => {
+    const r = await ajouterAuLexique(terme, texte, remplacer);
+    setRes(r);
+    if (r.ok) { setTerme(""); setTexte(""); }
+  });
+  return (
+    <div className="mb-3 space-y-2 rounded-lg p-3 text-sm ring-1 ring-violet-200">
+      <div className="font-medium">Ajouter au lexique</div>
+      <input value={terme} maxLength={120}
+        onChange={(e) => { setTerme(e.target.value); setRes(null); }}
+        onKeyDown={(e) => {
+          // ↩ dans le terme passe à la définition
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); zone.current?.focus(); }
+        }}
+        placeholder="Le terme (ex. Nun, porte GV16, forteresse émotionnelle)"
+        className="w-full rounded-lg px-3 py-2 ring-1 ring-neutral-300" />
+      <textarea ref={zone} value={texte} rows={4} maxLength={4000}
+        onChange={(e) => { setTexte(e.target.value); setRes(null); }}
+        onKeyDown={(e) => {
+          // la règle de DiGiSha : ↩ ajoute, ⌘↩ (Ctrl+↩, ⌥↩) va à la ligne, ⇧↩ reste le saut du champ
+          const geste = gesteEntree({
+            key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey, shiftKey: e.shiftKey,
+            isComposing: e.nativeEvent.isComposing, keyCode: e.keyCode,
+          });
+          if (geste === "natif") return;
+          e.preventDefault();
+          if (geste === "a-la-ligne") setTexte(sautDeLigne(e.currentTarget));
+          else if (pret && !res?.existe) envoyer();
+        }}
+        placeholder="Ce qu'il veut dire, avec tes mots — ↩ l'ajoute au lexique, ⌘↩ va à la ligne"
+        className="w-full rounded-lg px-3 py-2 ring-1 ring-neutral-300" />
+      {res?.existe ? (
+        <div className="rounded-lg bg-amber-50 p-3 ring-1 ring-amber-200">
+          <div className="font-medium">« {res.existe.terme} » est déjà au lexique. Sa définition actuelle :</div>
+          <div className="mt-1 whitespace-pre-line text-neutral-700"><Texte texte={res.existe.explication} /></div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button disabled={enCours} onClick={() => envoyer(true)}
+              className="rounded-lg bg-amber-700 px-3 py-1.5 text-white disabled:opacity-40">Remplacer par ta définition</button>
+            <button disabled={enCours} onClick={() => setRes(null)}
+              className="rounded-lg px-3 py-1.5 ring-1 ring-neutral-300 disabled:opacity-40">Garder l&apos;actuelle</button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={!pret} onClick={() => envoyer()}
+            className="rounded-lg bg-violet-700 px-3 py-1.5 text-white disabled:opacity-40">Ajouter au lexique</button>
+          {res ? <span className={res.ok ? "text-emerald-800" : "text-rose-700"}>{res.ok ? "✓ " : ""}{res.message}</span> : null}
+        </div>
+      )}
+    </div>
   );
 }
 

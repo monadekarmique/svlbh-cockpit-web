@@ -14,7 +14,7 @@ import Link from "next/link";
 import { requireSt6 } from "@/lib/owner-gate";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SavoirsApps, TermesAConstruire, Texte, type SavoirApp, type TermeOuvert } from "./savoirs-client";
+import { AjouterAuLexique, SavoirsApps, TermesAConstruire, Texte, type SavoirApp, type TermeOuvert } from "./savoirs-client";
 
 export const metadata: Metadata = { title: "Admin · Savoirs de DiGiSha" };
 export const dynamic = "force-dynamic";
@@ -175,7 +175,12 @@ export default async function SavoirsDigisha({
 
       <section className="mb-10">
         <h3 className="mb-1 text-lg font-semibold">Le lexique — {lexique.length} terme{lexique.length > 1 ? "s" : ""}</h3>
-        <p className="mb-3 text-sm text-neutral-500">Tes réponses, tes corrections et les termes exclus ; donné à DiGiSha à chaque tour.</p>
+        <p className="mb-3 text-sm text-neutral-500">
+          Tes réponses, tes corrections, ce que tu ajoutes ici et les termes exclus ; donné à DiGiSha à chaque tour, pour
+          toutes les personnes et à tous les stades. Il porte les définitions courtes ; un long texte ou un savoir réservé à
+          un stade entre par les savoirs des apps.
+        </p>
+        <AjouterAuLexique />
         <details className="rounded-lg ring-1 ring-neutral-200">
           <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Ouvrir le lexique</summary>
           <dl className="divide-y divide-neutral-100 text-sm">

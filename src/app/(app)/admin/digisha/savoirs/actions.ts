@@ -10,9 +10,13 @@
 //   · Exclure / Mauvaise interprétation → un terme qui a une carte ouverte reçoit le bouton du Kanban (déclencheur
 //                 digisha_a_apprendre_reponse) ; un terme en attente, sans carte, reçoit le même effet que ce déclencheur.
 
+//   · Ajouter au lexique (10.12.2026, Patrick : « oui ajoute ce champ ajouter au lexique ») → le même chemin que Répondre,
+//                 pour un terme que DiGiSha n'a pas demandé. Un terme déjà appris n'est remplacé qu'après « Remplacer ».
+
 import { revalidatePath } from "next/cache";
 import { requireSt6 } from "@/lib/owner-gate";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { effetPrevu, messageDeLaBase, saisieRefusee, type LigneDuLexique } from "@/lib/digisha-cle";
 
 const PATRICK = "52adbc98-d2b0-4444-b89c-b1311a02a983";
 const PAGE = "/admin/digisha/savoirs";
@@ -91,4 +95,33 @@ export async function exclureTerme(id: string): Promise<Resultat> {
 
 export async function malInterpreteTerme(id: string): Promise<Resultat> {
   return fermerSansReponse(id, "Mauvaise interprétation");
+}
+
+/** `existe` : le terme est déjà au lexique ; rien n'est écrit tant que Patrick n'a pas dit « Remplacer ». */
+export type ResultatAjout = Resultat & { existe?: { terme: string; explication: string } };
+
+export async function ajouterAuLexique(terme: string, texte: string, remplacer = false): Promise<ResultatAjout> {
+  await requireSt6();
+  const refus = saisieRefusee(terme, texte);
+  if (refus) return { ok: false, message: refus };
+  const sb = createAdminClient();
+  if (!remplacer) {
+    // lu AVANT d'écrire : la fonction de la base remplace sans demander le texte d'un terme déjà appris
+    const { data, error } = await sb.from("digisha_a_apprendre").select("terme, statut, reponse, repondu_le")
+      .in("statut", ["apprise", ...OUVERTS]).limit(5000);
+    if (error) return { ok: false, message: `lexique illisible, rien n'est écrit : ${error.message}` };
+    const prevu = effetPrevu(terme, (data ?? []) as LigneDuLexique[]);
+    if (prevu.effet === "remplace") {
+      return {
+        ok: false, message: "déjà au lexique",
+        existe: { terme: prevu.ancien.terme, explication: prevu.ancien.reponse ?? "" },
+      };
+    }
+  }
+  const { data, error } = await sb.rpc("digisha_a_apprendre_appris_en_seance", {
+    p_terme: terme.trim(), p_texte: texte.trim(), p_svlbh: PATRICK,
+  });
+  revalidatePath(PAGE);
+  if (error) return { ok: false, message: `refusé par la base : ${error.message}` };
+  return messageDeLaBase(data);
 }
