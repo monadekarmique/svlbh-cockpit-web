@@ -209,7 +209,8 @@ function Terme({ t }: { t: TermeOuvert }) {
         </details>
       ) : null}
       {t.proposition ? (
-        <div className="mt-1 text-xs text-neutral-500">Tes mots retrouvés dans les fils : {t.proposition_source ?? "—"}</div>
+        // 10.12.2026 : le texte proposé ne vient plus seulement des fils (les tables de série sont préremplies depuis le lexique)
+        <div className="mt-1 text-xs text-neutral-500">Le texte proposé vient de : {t.proposition_source ?? "—"}</div>
       ) : null}
       {ferme ? (
         <div className="mt-2 text-emerald-800">✓ {res?.message}</div>
