@@ -25,7 +25,13 @@ const TYPES_FICHE: Record<string, string> = {
 };
 const STATUT_TERME: Record<string, string> = {
   posee: "dans ta colonne du Kanban", fils: "fable cherche tes mots dans les fils", attente: "en file",
+  releve: "relevé de tes séances",
 };
+// 10.12.2026 (pose 2026-12-10a) — Patrick : « j'ai 103 termes à apprendre ou franchement les questions sont ridicules et
+// inintéressantes ». Trois sortes de lignes désormais : une QUESTION (née dans la séance d'une autre personne), une SÉRIE
+// (colonne elements : une table à remplir une fois, ses éléments comptés), et le RELEVÉ (statut « releve » : ce que
+// Patrick emploie dans ses propres séances et que DiGiSha ne connaît pas — compté, pas demandé).
+const COLONNES_TERME = "id, terme, manque, extrait, fois, statut, cree_le, vu_le, proposition, proposition_source, carte_id, elements";
 
 type Lexique = { terme: string; explication: string; appris_le: string | null };
 type Fiche = { id: string; jour: string | null; source_type: string | null; texte: string };
@@ -58,12 +64,13 @@ export default async function SavoirsDigisha({
   const compte = (statut: string) =>
     sb.from("digisha_a_apprendre").select("id", { count: "exact", head: true }).eq("statut", statut);
 
-  const [serveur, lex, ouverts, nApprise, nEcartee, nMal, ...parType] = await Promise.all([
+  const [serveur, lex, ouverts, releves, nApprise, nEcartee, nMal, ...parType] = await Promise.all([
     savoirsDuServeur(),
     sb.rpc("digisha_lexique"),
-    sb.from("digisha_a_apprendre")
-      .select("id, terme, manque, extrait, fois, statut, cree_le, vu_le, proposition, proposition_source, carte_id")
+    sb.from("digisha_a_apprendre").select(COLONNES_TERME)
       .in("statut", ["posee", "fils", "attente"]).order("fois", { ascending: false }).order("cree_le", { ascending: true }).limit(500),
+    sb.from("digisha_a_apprendre").select(COLONNES_TERME)
+      .eq("statut", "releve").order("fois", { ascending: false }).order("vu_le", { ascending: false }).limit(500),
     compte("apprise"), compte("ecartee"), compte("mal_interprete"),
     ...Object.keys(TYPES_FICHE).map((t) =>
       sb.from("digisha_savoir").select("id", { count: "exact", head: true }).eq("source_type", t)),
@@ -75,7 +82,11 @@ export default async function SavoirsDigisha({
         .order("cree_le", { ascending: false }).limit(12);
 
   const lexique = ((lex.data ?? []) as Lexique[]).slice().sort((a, b) => (b.appris_le ?? "").localeCompare(a.appris_le ?? ""));
-  const termes = ((ouverts.data ?? []) as TermeOuvert[]).map((t) => ({ ...t, ou: STATUT_TERME[t.statut] ?? t.statut }));
+  const avecLieu = (lignes: unknown) =>
+    ((lignes ?? []) as TermeOuvert[]).map((t) => ({ ...t, ou: STATUT_TERME[t.statut] ?? t.statut }));
+  const termes = avecLieu(ouverts.data);
+  const releve = avecLieu(releves.data);
+  const nbSeries = termes.filter((t) => Array.isArray(t.elements)).length;
   const nbSavoirs = Object.keys(serveur.savoirs).length;
   const nbEntrees = Object.values(serveur.savoirs)
     .reduce((n, s) => n + s.versions.reduce((m, v) => m + v.entrees.length, 0), 0);
@@ -108,7 +119,7 @@ export default async function SavoirsDigisha({
           { k: "Savoirs des apps", v: serveur.erreur ? "—" : `${nbSavoirs} · ${nbEntrees} entrées` },
           { k: "Lexique", v: String(lexique.length) },
           { k: "Fiches du savoir", v: String(nbFiches) },
-          { k: "Termes à apprendre", v: String(termes.length) },
+          { k: "Questions · séries", v: `${termes.length - nbSeries} · ${nbSeries}` },
           { k: "À valider", v: String(aValider.reduce((n, a) => n + a.cles.length, 0)) },
         ].map((c) => (
           <div key={c.k} className="rounded-xl bg-neutral-50 p-4 ring-1 ring-neutral-200">
@@ -121,11 +132,26 @@ export default async function SavoirsDigisha({
       {/* ── À CONSTRUIRE ─────────────────────────────────────────────────── */}
       <h2 className="mb-1 text-xl font-semibold">À construire</h2>
       <p className="mb-4 text-sm text-neutral-500">
-        Les termes que DiGiSha a dit ne pas savoir expliquer, le plus demandé d&apos;abord. Ta réponse entre au lexique
-        (DiGiSha la lit au plus tard 5 minutes après) ; « Terme exclu » ne revient plus. Déjà appris {nApprise.count ?? 0} ·
-        exclus {nEcartee.count ?? 0} · mauvaise interprétation {nMal.count ?? 0}.
+        Les questions nées dans les séances d&apos;autres personnes, et les séries : une table à remplir une fois, au lieu
+        d&apos;une question par élément. Le plus demandé d&apos;abord. Ta réponse entre au lexique (DiGiSha la lit au plus
+        tard 5 minutes après) ; « Terme exclu » ne revient plus. Déjà appris {nApprise.count ?? 0} · écartés{" "}
+        {nEcartee.count ?? 0} · mauvaise interprétation {nMal.count ?? 0}.
       </p>
       <TermesAConstruire termes={termes} />
+
+      {/* Le relevé : ce que Patrick emploie dans ses propres séances et que DiGiSha ne connaît pas. Compté, pas demandé ;
+          le jour où une autre personne bute sur le même terme, il monte dans les questions. */}
+      <details className="mt-6 rounded-lg p-3 ring-1 ring-neutral-200">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Relevé de tes séances — {releve.length} terme{releve.length > 1 ? "s" : ""} que tu emploies et que DiGiSha ne
+          connaît pas
+        </summary>
+        <p className="mb-3 mt-2 text-sm text-neutral-500">
+          Comptés, pas demandés : le plus fréquent d&apos;abord. Tu peux en définir un quand tu veux ; il devient une
+          question de lui-même le jour où une autre personne en a besoin.
+        </p>
+        <TermesAConstruire termes={releve} vide="Rien au relevé." />
+      </details>
 
       <section className="mb-10 mt-8">
         <h3 className="mb-2 text-lg font-semibold">Dans les savoirs des apps : écrit mais pas encore validé par toi</h3>

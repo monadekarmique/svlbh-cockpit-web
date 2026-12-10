@@ -9,10 +9,14 @@ import { morceaux, poserLigneGoogle } from "@/lib/liens";
 export type Entree = { cle: string | number; genre?: string; statut?: unknown; [k: string]: unknown };
 export type Version = { stade: number; app: string; nom: string; source: string; commit: string; entrees: Entree[] };
 export type SavoirApp = { titre: string; description: string; versions: Version[]; memes_cles?: boolean };
+/** Un élément d'une série (pose 2026-12-10a) : « Nun » dans « lettres Malachim ». */
+export type ElementDeSerie = { element: string; manque?: string | null; fois?: number | null; vu_le?: string | null; de_patrick?: boolean | null };
 export type TermeOuvert = {
   id: string; terme: string; manque: string | null; extrait: string | null; fois: number | null; statut: string;
   cree_le: string; vu_le: string | null; proposition: string | null; proposition_source: string | null;
   carte_id: string | null; ou?: string;
+  /** Une fiche de SÉRIE porte ses éléments ; nul pour une question ordinaire. */
+  elements?: ElementDeSerie[] | null;
 };
 
 const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -142,11 +146,13 @@ function Savoir({ id, s, f, ouvert = false }: { id: string; s: SavoirApp; f: str
   );
 }
 
-export function TermesAConstruire({ termes }: { termes: TermeOuvert[] }) {
+export function TermesAConstruire({ termes, vide = "Aucun terme ouvert." }: { termes: TermeOuvert[]; vide?: string }) {
   const [filtre, setFiltre] = useState("");
   const f = plat(filtre.trim());
-  const vus = f ? termes.filter((t) => plat(`${t.terme} ${t.manque ?? ""} ${t.extrait ?? ""}`).includes(f)) : termes;
-  if (termes.length === 0) return <p className="text-sm text-neutral-500">Aucun terme ouvert.</p>;
+  const texteDe = (t: TermeOuvert) =>
+    `${t.terme} ${t.manque ?? ""} ${t.extrait ?? ""} ${(t.elements ?? []).map((e) => `${e.element} ${e.manque ?? ""}`).join(" ")}`;
+  const vus = f ? termes.filter((t) => plat(texteDe(t)).includes(f)) : termes;
+  if (termes.length === 0) return <p className="text-sm text-neutral-500">{vide}</p>;
   return (
     <div>
       <input value={filtre} onChange={(e) => setFiltre(e.target.value)} placeholder="Filtrer les termes"
@@ -173,15 +179,29 @@ function Terme({ t }: { t: TermeOuvert }) {
   const [enCours, demarrer] = useTransition();
   const agir = (geste: () => Promise<Resultat>) => demarrer(async () => setRes(await geste()));
   const ferme = res?.ok === true;
+  // Une série : une table à remplir une fois ; ses éléments sont listés, le plus rencontré d'abord.
+  const serie = Array.isArray(t.elements) ? [...t.elements].sort((a, b) => (b.fois ?? 1) - (a.fois ?? 1)) : null;
+  const compte = t.statut === "releve" ? "vu" : "demandé";
   return (
-    <li className={`rounded-lg p-3 text-sm ring-1 ${ferme ? "bg-emerald-50 ring-emerald-200" : "ring-neutral-200"}`}>
+    <li className={`rounded-lg p-3 text-sm ring-1 ${ferme ? "bg-emerald-50 ring-emerald-200" : serie ? "bg-violet-50/50 ring-violet-200" : "ring-neutral-200"}`}>
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span className="font-semibold">{t.terme}</span>
         <span className="text-xs text-neutral-500">
-          demandé {t.fois ?? 1} fois · {t.ou} · depuis le {new Date(t.cree_le).toLocaleDateString("fr-CH")}
+          {serie ? `série · ${serie.length} élément${serie.length > 1 ? "s" : ""} · ` : ""}
+          {compte} {t.fois ?? 1} fois · {t.ou} · depuis le {new Date(t.cree_le).toLocaleDateString("fr-CH")}
         </span>
       </div>
-      {t.manque ? <div className="mt-1 text-neutral-700">Ce qui lui manque : {t.manque}</div> : null}
+      {serie ? (
+        <ul className="mt-2 space-y-1">
+          {serie.map((e) => (
+            <li key={e.element} className="text-neutral-700">
+              <span className="font-medium">{e.element}</span>
+              {(e.fois ?? 1) > 1 ? <span className="text-xs text-neutral-500"> · {e.fois} fois</span> : null}
+              {e.manque ? <span className="text-neutral-600"> — {e.manque}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : t.manque ? <div className="mt-1 text-neutral-700">Ce qui lui manque : {t.manque}</div> : null}
       {t.extrait ? (
         <details className="mt-1">
           <summary className="cursor-pointer text-xs text-neutral-500">L&apos;échange où c&apos;est venu</summary>
@@ -207,7 +227,9 @@ function Terme({ t }: { t: TermeOuvert }) {
               if (geste === "a-la-ligne") setTexte(sautDeLigne(e.currentTarget));
               else if (!enCours && texte.trim()) agir(() => repondreTerme(t.id, texte));
             }}
-            placeholder={`Ce qu'est « ${t.terme} », avec tes mots — ↩ l'apprend à DiGiSha, ⌘↩ va à la ligne`}
+            placeholder={serie
+              ? `La table de « ${t.terme} », avec tes mots : un élément par ligne (⌘↩ va à la ligne) — ↩ l'apprend à DiGiSha`
+              : `Ce qu'est « ${t.terme} », avec tes mots — ↩ l'apprend à DiGiSha, ⌘↩ va à la ligne`}
             className="w-full rounded-lg px-3 py-2 ring-1 ring-neutral-300" />
           <div className="flex flex-wrap gap-2">
             <button disabled={enCours || !texte.trim()} onClick={() => agir(() => repondreTerme(t.id, texte))}

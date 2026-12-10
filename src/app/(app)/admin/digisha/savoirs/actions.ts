@@ -56,11 +56,14 @@ export async function repondreTerme(id: string, texte: string): Promise<Resultat
   return { ok: data === "appris" || data === "redefini" || data === "nouveau", message: dit[String(data)] ?? String(data) };
 }
 
+const OUVERTS = ["attente", "posee", "fils", "releve"];
+
 async function fermerSansReponse(id: string, bouton: "Terme exclu" | "Mauvaise interprétation"): Promise<Resultat> {
   await requireSt6();
   const t = await terme(id);
   if (!t) return { ok: false, message: "terme introuvable" };
-  if (!["attente", "posee", "fils"].includes(t.statut)) return { ok: false, message: `déjà fermé (${t.statut})` };
+  // « releve » (pose 2026-12-10a) : un terme du relevé des séances de Patrick se ferme comme une question
+  if (!OUVERTS.includes(t.statut)) return { ok: false, message: `déjà fermé (${t.statut})` };
   const sb = createAdminClient();
   if ((t.statut === "posee" || t.statut === "fils") && (await carteOuverte(t.carte_id))) {
     // la carte du Kanban reçoit le bouton : son déclencheur fait le reste (statut, exclusion, carte en « fait », place libérée)
@@ -70,7 +73,7 @@ async function fermerSansReponse(id: string, bouton: "Terme exclu" | "Mauvaise i
   }
   const statut = bouton === "Terme exclu" ? "ecartee" : "mal_interprete";
   const { error } = await sb.from("digisha_a_apprendre")
-    .update({ statut, repondu_le: new Date().toISOString() }).eq("id", id).in("statut", ["attente", "posee", "fils"]);
+    .update({ statut, repondu_le: new Date().toISOString() }).eq("id", id).in("statut", OUVERTS);
   if (error) return { ok: false, message: `refusé par la base : ${error.message}` };
   if (bouton === "Terme exclu") {
     const { data: cle } = await sb.rpc("digisha_terme_cle_large", { p: t.terme });
