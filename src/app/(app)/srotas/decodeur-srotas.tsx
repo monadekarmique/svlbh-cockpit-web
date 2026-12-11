@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
+  FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, PONTS_STATUT, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -710,7 +710,7 @@ function Decodeur() {
             {horsPont.map((n) => (
               <div key={n} className="horspont">Le <b>{n}</b> ({PAR_NO[n].texte_source}) n&apos;est dans aucun pont : il n&apos;apparaît que dans {PAR_NO[n].srotas}.</div>
             ))}
-            {(ponts.length > 0 || horsPont.length > 0) && <div className="statut">Ponts regroupés par bee srotas, pas encore validés par Patrick.</div>}
+            {(ponts.length > 0 || horsPont.length > 0) && PONTS_STATUT && <div className="statut">{PONTS_STATUT.charAt(0).toUpperCase() + PONTS_STATUT.slice(1)}.</div>}
           </div>
 
           <div className="carte">

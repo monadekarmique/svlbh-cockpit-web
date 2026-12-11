@@ -27,6 +27,9 @@ export type RangEmotion = { r: number; organes: string; A: string[]; B: string[]
 export let SROTAS: { no: number; nom: string }[] = [];
 export let DONNEES: Donnee[] = [];
 export let PONTS: Pont[] = [];
+/** Where the bridges stand (spec numerotation.ponts_statut), shown under them; null when the spec says nothing — the
+ *  Chrome extension drops this build note from its spec (carte 92350c35, 11.12.2026). */
+export let PONTS_STATUT: string | null = null;
 export let PAR_NO: Record<number, Donnee> = {};
 
 export const COUCHES: Record<number, string> = { 1: "Fonctions", 2: "Mūla · racine", 3: "Marga · chemin", 4: "Mukha · ouverture" };
@@ -431,6 +434,8 @@ export function installerSpec(spec: Spec): void {
   SROTAS = spec.numerotation.srotas as { no: number; nom: string }[];
   DONNEES = spec.numerotation.donnees as Donnee[];
   PONTS = spec.numerotation.ponts as Pont[];
+  const statut = (spec.numerotation as { ponts_statut?: unknown }).ponts_statut;
+  PONTS_STATUT = typeof statut === "string" && statut.trim() ? statut.trim() : null;
   POINT_ARRIVEE = spec.points.arrivee_defaut;
   POINT_CONSOLIDATION = spec.points.consolidation_defaut;
   PAIRES_POINTS = spec.points.paires as { arrivee: string; consolidation: string }[];
