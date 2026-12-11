@@ -40,6 +40,9 @@ export let POINT_CONSOLIDATION: string = "";
 /** Points d'arrivée connus, chacun avec son point de consolidation (Patrick, 03.12 : « Incisive latérale
  *  mandibulaire et un Point de consolidation à la canine mandibulaire »). */
 export let PAIRES_POINTS: { arrivee: string; consolidation: string }[] = [];
+/** Listes des deux menus : les points des paires, puis les points seuls (Patrick 11.12), sans doublon. */
+export let POINTS_ARRIVEE: string[] = [];
+export let POINTS_CONSOLIDATION: string[] = [];
 
 /** Choisir le point d'arrivée : un point connu amène son point de consolidation ; un texte libre ne touche à rien. */
 export function choisirArrivee(e: Etat, arrivee: string): Etat {
@@ -80,7 +83,7 @@ export function libelleListe(n: number | string, k: string): string {
 }
 /** Lectures à lire sous un numéro (ex. 102 Fallopian tubes : fibromes) — texte seul, rien à cocher. */
 export type BlocGradient = { type: "gradient"; id: string; titre: string; releve: string; source: string; pas: number };
-export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "wushen" } | BlocGradient;
+export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "ol"; items: string[] } | { type: "wushen" } | BlocGradient;
 /** Une clé du soin matinal choisie sous un bloc gradient (hex de la clé, libellé de séance et date). */
 export type CleGradient = { id: string; hex: string; label: string };
 /** La clé choisie et le gradient calculé au moment du choix (okhsl.ts, gradientComplementaire). */
@@ -439,6 +442,8 @@ export function installerSpec(spec: Spec): void {
   POINT_ARRIVEE = spec.points.arrivee_defaut;
   POINT_CONSOLIDATION = spec.points.consolidation_defaut;
   PAIRES_POINTS = spec.points.paires as { arrivee: string; consolidation: string }[];
+  POINTS_ARRIVEE = [...new Set([...PAIRES_POINTS.map((p) => p.arrivee), ...spec.points.seuls.arrivee])];
+  POINTS_CONSOLIDATION = [...new Set([...PAIRES_POINTS.map((p) => p.consolidation), ...spec.points.seuls.consolidation])];
   GU = spec.gu.liste as string[];
   BDE_TYPES = spec.gu.biblical_dark_entity.types as string[];
   FREQ = spec.frequences_vibratoires as Record<string, string[]>;

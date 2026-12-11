@@ -135,6 +135,33 @@ test("accès /srotas : ST6 + Anne (DEC Patrick 02.12) + Giulia (DEC Patrick 05.1
   assert.equal(routines[routines.indexOf("/routines") + 1], "/srotas", "sous Routine matin");
 });
 
+test("points seuls (Patrick 11.12) : dans les menus, choisir l'arrivée ne change pas la consolidation", () => {
+  assert.deepEqual(D.POINTS_ARRIVEE.slice(-2), ["Muqueuse gastrique – tissu conjonctif", "Muqueuse gastrique – épithélium"]);
+  assert.equal(D.POINTS_CONSOLIDATION.length, 6);
+  assert.ok(D.POINTS_CONSOLIDATION.includes("Intestin grêle – iléon"));
+  const e = D.choisirArrivee(D.etatVide(), "Muqueuse gastrique – épithélium");
+  assert.equal(e.consolidation, D.POINT_CONSOLIDATION);
+});
+
+test("18 GI mucous membrane : le texte de Patrick (11.12), mot pour mot", () => {
+  const l = D.LECTURES["18"][0];
+  assert.equal(l.titre, "La muqueuse gastro-intestinale");
+  assert.match(l.intro, /^La \*\*muqueuse gastro-intestinale\*\* \(GI mucous membrane\)/);
+  const b = l.sections[0].blocs;
+  assert.deepEqual(b.map((x) => x.type), ["p", "ul", "p", "ol", "p"]);
+  assert.equal(b[1].items.length, 6);
+  assert.equal(b[3].items[1], "une **lamina propria** (tissu conjonctif),");
+});
+
+test("27 GI tract : la jonction iléocæcale, texte de Patrick (11.12) mot pour mot", () => {
+  const l = D.LECTURES["27"][0];
+  assert.equal(l.titre, "La jonction iléocæcale");
+  assert.match(l.intro, /^Le \*\*tube digestif \(GI tract\)\*\* est relié/);
+  const b = l.sections[0].blocs;
+  assert.deepEqual(b.map((x) => x.type), ["ul", "p", "p", "p", "p"]);
+  assert.equal(b[3].text, "**estomac → intestin grêle (duodénum, jéjunum, iléon) → jonction iléocæcale → cæcum → côlon → rectum → canal anal.**");
+});
+
 test("points : deux paires arrivée → consolidation (Patrick 03.12)", () => {
   assert.deepEqual(D.PAIRES_POINTS.map((p) => p.arrivee), ["Os frontal", "Incisive latérale mandibulaire"]);
   const e = D.choisirArrivee(D.etatVide(), "Incisive latérale mandibulaire");
@@ -190,7 +217,7 @@ test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide
   assert.ok(l.sections[2].blocs.some((b) => b.type === "h4" && b.text.startsWith("CV15 Jiuwei")));
   assert.equal(l.sections[2].blocs.at(-1).type, "wushen", "Wu Shen interactif à la fin de la lecture MTC");
   assert.deepEqual(l.wushen.esprits.map((s) => s.name), ["Po", "Hun", "Shen", "Zhi", "Yi"]);
-  assert.deepEqual(Object.keys(D.LECTURES), ["12", "37", "102"]);
+  assert.deepEqual(Object.keys(D.LECTURES), ["12", "18", "27", "37", "102"]);
   assert.equal(D.LECTURES["12"][0].livre, "enoch", "12 Energy : Livre d'Enoch (Patrick 05.12)");
   const enoch = JSON.parse(fs.readFileSync(new URL("../src/lib/srotas/livres/enoch-laurence-1883.json", import.meta.url), "utf8"));
   assert.equal(enoch.chapitres.length, 107);

@@ -114,7 +114,9 @@
 .racine :global(.panneau.lecture h3) { font-size: 14px; color: #6a1b4d; margin: 12px 0 4px; border-top: 1px solid #eee; padding-top: 8px; }
 .racine :global(.panneau.lecture h4) { font-size: 13px; color: #8a3a6a; margin: 10px 0 3px; }
 .racine :global(.panneau.lecture p) { margin: 0 0 6px; }
-.racine :global(.panneau.lecture ul) { margin: 0 0 6px; padding-left: 18px; }
+.racine :global(.panneau.lecture ul), .racine :global(.panneau.lecture ol) { margin: 0 0 6px; padding-left: 22px; }
+.racine :global(.panneau.lecture ul) { list-style: disc; }
+.racine :global(.panneau.lecture ol) { list-style: decimal; }
 .racine :global(.panneau.lecture li) { margin-bottom: 3px; }
 .racine :global(.fpuce.mot) { background: #f3e1ec; color: #6a1b4d; white-space: normal; }
 .racine :global(.panneau.lecture button.terme) { all: unset; cursor: pointer; color: #6a1b4d; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; font-weight: 600; }

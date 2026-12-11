@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, PAIRES_POINTS, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, PONTS_STATUT, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
+  FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, POINTS_ARRIVEE, POINTS_CONSOLIDATION, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, PONTS_STATUT, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
@@ -54,6 +54,9 @@ function Menu({ id, titre, ouvert, setOuvert, classe = "", panneau = "", childre
   );
 }
 
+/** **gras** du texte collé par Patrick (lecture du 18, 11.12) : rendu en gras, sans les astérisques. */
+const gras = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
+
 /** Une lecture : un terme souligné ouvre sa fenêtre de choix ; les choix s'affichent sous le terme, sous le numéro et dans le relevé. */
 function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
   const [vu, setVu] = useState<string | null>(null);
@@ -68,7 +71,7 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
           <span className="choixinline"> [{e.termes[cleTerme(n, parTexte[b.t].id)].map((v) => libelleTerme(n, parTexte[b.t].id, v)).join(", ")}]</span>
         )}
       </span>
-    : <span key={i}>{b.t}</span>));
+    : <span key={i}>{gras(b.t)}</span>));
   return (
     <div>
       {ouvert && (
@@ -99,9 +102,10 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
       {l.livre && <LivreTexte id={l.livre} />}
       {l.sections.map((s) => (
         <section key={s.titre}>
-          <h3>{texte(s.titre)}</h3>
+          {s.titre && <h3>{texte(s.titre)}</h3>}
           {s.blocs.map((b, i) => (b.type === "ul"
             ? <ul key={i}>{b.items.map((x) => <li key={x}>{texte(x)}</li>)}</ul>
+            : b.type === "ol" ? <ol key={i}>{b.items.map((x) => <li key={x}>{texte(x)}</li>)}</ol>
             : b.type === "wushen" ? (l.wushen ? <ArbreWuShen key={i} n={n} w={l.wushen} e={e} setE={setE} /> : null)
             : b.type === "gradient" ? <GradientLymph key={i} n={n} b={b} e={e} setE={setE} />
             : b.type === "h4" ? <h4 key={i}>{texte(b.text)}</h4> : <p key={i}>{texte(b.text)}</p>))}
@@ -392,11 +396,11 @@ function Decodeur() {
         <h1>Décodeur des srotas</h1>
         <div><label>Point d&apos;arrivée</label>
           <select value={e.arrivee} onChange={(v) => setE(choisirArrivee(e, v.target.value))}>
-            {avecValeur(PAIRES_POINTS.map((p) => p.arrivee), e.arrivee).map((x) => <option key={x} value={x}>{x}</option>)}
+            {avecValeur(POINTS_ARRIVEE, e.arrivee).map((x) => <option key={x} value={x}>{x}</option>)}
           </select></div>
         <div><label>Point de consolidation</label>
           <select value={e.consolidation} onChange={(v) => setE({ ...e, consolidation: v.target.value })}>
-            {avecValeur(PAIRES_POINTS.map((p) => p.consolidation), e.consolidation).map((x) => <option key={x} value={x}>{x}</option>)}
+            {avecValeur(POINTS_CONSOLIDATION, e.consolidation).map((x) => <option key={x} value={x}>{x}</option>)}
           </select></div>
         <div><label>Ce qui bloque — numéros</label>
           <input value={saisie} onChange={(v) => setSaisie(v.target.value)} onKeyDown={(v) => { if (v.key === "Enter") lireSaisie(); }} placeholder="5 18 16" style={{ width: 170 }} /></div>
