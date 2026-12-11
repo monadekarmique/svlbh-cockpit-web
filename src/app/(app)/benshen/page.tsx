@@ -80,8 +80,10 @@ export default function BenshenPage() {
     const correction = trueLocalTimeCorrectionSeconds(place.longitude, offset);
     const tlt = toTrueLocalTime(configured, place.longitude, place.timeZone);
     const pillars = fourPillars(configured, place.longitude, place.timeZone);
+    // bafaForDate reads the day with getFullYear/getMonth/getDate, in the browser's local time: the date is given in local
+    // time, at noon, so a browser west of Greenwich keeps the same day (carte 4e09c13a, 11.12.2026).
     const bafa = bafaForDate(
-      new Date(Date.UTC(pillars.parts.year, pillars.parts.month - 1, pillars.parts.day)),
+      new Date(pillars.parts.year, pillars.parts.month - 1, pillars.parts.day, 12),
       pillars.parts.hour,
     );
     return { offset, correction, tlt, pillars, bafa };
