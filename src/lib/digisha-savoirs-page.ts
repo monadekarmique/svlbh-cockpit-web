@@ -3,6 +3,22 @@
 // to: tabs instead of an 11-screen page, one question at a time, « Ajouter au lexique » at the top of the Lexique tab,
 // the right panel kept and repaired, « À valider » grouped by savoir.
 
+/** 4 808 — a count written the way the page writes numbers (fr-CH). */
+export const nombre = (n: number) => n.toLocaleString("fr-CH");
+
+/**
+ * « 10.12.26 à 22h56 » — when a definition was given, in Swiss time (Patrick, 11.12.2026: « je veux que le nombre de
+ * caractère soient affiché dans la fenêtre et la date »).
+ */
+export function dateEtHeure(s: string | null | undefined): string {
+  const d = s ? new Date(s) : null;
+  if (!d || Number.isNaN(d.getTime())) return "—";
+  const p = Object.fromEntries(new Intl.DateTimeFormat("fr-CH", {
+    timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.day}.${p.month}.${p.year} à ${p.hour}h${p.minute}`;
+}
+
 export const ONGLETS = ["apprendre", "lexique", "valider", "fiches"] as const;
 export type Onglet = (typeof ONGLETS)[number];
 

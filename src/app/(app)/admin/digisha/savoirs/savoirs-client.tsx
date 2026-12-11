@@ -5,12 +5,16 @@
 // « oui » à : des onglets au lieu d'une page de 11 écrans ; une question à la fois (↩ apprend et ouvre la suivante) ;
 // « Ajouter au lexique » en haut de l'onglet Lexique, qui dit pendant la frappe si le terme existe ; le lexique filtrable,
 // chaque terme modifiable sur place ; le panneau de droite gardé (sa demande du 09.12) et réparé.
+// 11.12.2026 — Patrick : « il te faut me modifier cette limite à 5500 caractères », puis « je veux que le nombre de caractère
+// soient affiché dans la fenêtre et la date » : sous chaque définition qu'il écrit, le compte et la limite ; sur chaque
+// définition du lexique, son nombre de caractères, sa date et son heure. Plus de maxLength : le navigateur coupait sans
+// rien dire un texte collé trop long ; la page dit « N de trop » et n'envoie pas.
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ajouterAuLexique, exclureTerme, malInterpreteTerme, repondreTerme, type Resultat, type ResultatAjout } from "./actions";
 import { gesteEntree, sautDeLigne } from "@/lib/digisha-saisie";
 import { morceaux, poserLigneGoogle } from "@/lib/liens";
-import { cleLarge, effetPrevu, TERME_MAX, TEXTE_MAX, type LigneDuLexique } from "@/lib/digisha-cle";
-import { genreDuLexique, ONGLETS, suivante, type Onglet } from "@/lib/digisha-savoirs-page";
+import { cleLarge, compte, effetPrevu, longueur, TERME_MAX, TEXTE_MAX, type LigneDuLexique } from "@/lib/digisha-cle";
+import { dateEtHeure, genreDuLexique, nombre, ONGLETS, suivante, type Onglet } from "@/lib/digisha-savoirs-page";
 
 export type Entree = { cle: string | number; genre?: string; statut?: unknown; [k: string]: unknown };
 export type Version = { stade: number; app: string; nom: string; source: string; commit: string; entrees: Entree[] };
@@ -43,6 +47,21 @@ export function Texte({ texte }: { texte: string }) {
     </>
   );
 }
+
+/** Le nombre de caractères de la définition en cours et la limite de la base (11.12.2026) ; orange à 90 %, rouge au-delà. */
+function Compteur({ texte }: { texte: string }) {
+  const c = compte(texte);
+  const couleur = c.trop ? "font-medium text-rose-700" : c.presque ? "text-amber-700" : "text-neutral-500";
+  return (
+    <span className={`text-xs tabular-nums ${couleur}`}>
+      {nombre(c.n)} / {nombre(TEXTE_MAX)} caractères{c.trop ? ` — ${nombre(c.trop)} de trop` : ""}
+    </span>
+  );
+}
+
+/** Ce qu'une définition du lexique porte : son nombre de caractères, sa date et son heure (11.12.2026). */
+const mesure = (texte: string | null | undefined, le: string | null | undefined) =>
+  `${nombre(longueur(texte ?? ""))} caractères · ${dateEtHeure(le)}`;
 
 /** La touche Entrée d'une zone de texte : la règle de DiGiSha (↩ agit, ⌘↩ Ctrl+↩ ⌥↩ vont à la ligne, ⇧↩ reste au champ). */
 function surEntree(e: KeyboardEvent<HTMLTextAreaElement>, setTexte: (t: string) => void, agir: () => void) {
@@ -178,7 +197,8 @@ function Question({ t, ouvert, onBascule, onFini }: {
     const r = await geste();
     if (r.ok) onFini(r.message); else setErreur(r.message);
   });
-  const apprendre = () => { if (!enCours && texte.trim()) agir(() => repondreTerme(t.id, texte)); };
+  const trop = compte(texte).trop > 0;
+  const apprendre = () => { if (!enCours && texte.trim() && !trop) agir(() => repondreTerme(t.id, texte)); };
   // 🔎 : un lien de recherche Google sur le texte sélectionné (ou, sans sélection, sur le terme), posé au curseur
   const poserGoogle = () => {
     const z = zone.current;
@@ -228,17 +248,18 @@ function Question({ t, ouvert, onBascule, onFini }: {
             // 10.12.2026 : le texte proposé ne vient plus seulement des fils (les tables de série sont préremplies depuis le lexique)
             <div className="text-xs text-neutral-500">Le texte proposé vient de : {t.proposition_source ?? "—"}</div>
           ) : null}
-          <textarea ref={zone} value={texte} onChange={(e) => setTexte(e.target.value)} rows={serie ? 8 : 4} maxLength={TEXTE_MAX}
+          <textarea ref={zone} value={texte} onChange={(e) => setTexte(e.target.value)} rows={serie ? 8 : 4}
             onKeyDown={(e) => surEntree(e, setTexte, apprendre)}
             placeholder={serie
               ? `La table de « ${t.terme} », avec tes mots : un élément par ligne (⌘↩ va à la ligne) — ↩ l'apprend à DiGiSha`
               : `Ce qu'est « ${t.terme} », avec tes mots — ↩ l'apprend à DiGiSha, ⌘↩ va à la ligne`}
             className={CHAMP} />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={enCours || !texte.trim()} onClick={apprendre}
+            <button type="button" disabled={enCours || !texte.trim() || trop} onClick={apprendre}
               className="rounded-lg bg-violet-700 px-3 py-1.5 text-white disabled:opacity-40">
               {enCours ? "J'apprends…" : "Apprendre à DiGiSha"}
             </button>
+            <Compteur texte={texte} />
             <span className="ml-auto flex flex-wrap gap-1.5">
               <button type="button" disabled={enCours} onClick={poserGoogle} className={PETIT_BOUTON}
                 title="Pose au curseur un lien de recherche Google sur le texte sélectionné, ou sur le terme">🔎 Lien Google</button>
@@ -285,7 +306,7 @@ export function AjouterAuLexique({ lexique, ouverts }: { lexique: TermeDuLexique
   const autre = prevu?.effet === "nouveau"
     ? lexique.find((l) => genreDuLexique(l.explication) !== "definition" && cleLarge(l.terme) === cleLarge(terme)) : undefined;
   const remplace = prevu?.effet === "remplace";
-  const pret = !enCours && !!terme.trim() && !!texte.trim();
+  const pret = !enCours && !!terme.trim() && !!texte.trim() && !compte(texte).trop;
   const envoyer = (remplacer: boolean) => demarrer(async () => {
     const r = await ajouterAuLexique(terme, texte, remplacer);
     setRes(r);
@@ -309,7 +330,7 @@ export function AjouterAuLexique({ lexique, ouverts }: { lexique: TermeDuLexique
       ) : remplace ? (
         <div className="rounded-lg bg-amber-50 p-2 text-xs ring-1 ring-amber-200">
           <div className="font-medium text-amber-900">
-            « {prevu.ancien.terme} » est déjà au lexique (depuis le {jour(prevu.ancien.repondu_le)}). Sa définition actuelle :
+            « {prevu.ancien.terme} » est déjà au lexique ({mesure(prevu.ancien.reponse, prevu.ancien.repondu_le)}). Sa définition actuelle :
           </div>
           <div className="mt-1 max-h-32 overflow-y-auto whitespace-pre-line text-neutral-700"><Texte texte={prevu.ancien.reponse ?? ""} /></div>
         </div>
@@ -320,7 +341,7 @@ export function AjouterAuLexique({ lexique, ouverts }: { lexique: TermeDuLexique
             : "DiGiSha l'avait mal interprété : ta définition s'ajoute au lexique."}
         </div>
       ) : prevu ? <div className="text-xs text-neutral-500">Terme nouveau.</div> : null}
-      <textarea ref={zone} value={texte} rows={4} maxLength={TEXTE_MAX}
+      <textarea ref={zone} value={texte} rows={4}
         onChange={(e) => { setTexte(e.target.value); setRes(null); }}
         onKeyDown={(e) => surEntree(e, setTexte, () => { if (pret && !res?.existe && !remplace) envoyer(false); })}
         placeholder={remplace
@@ -329,12 +350,15 @@ export function AjouterAuLexique({ lexique, ouverts }: { lexique: TermeDuLexique
         className={CHAMP} />
       {res?.existe ? (
         <div className="rounded-lg bg-amber-50 p-3 ring-1 ring-amber-200">
-          <div className="font-medium">« {res.existe.terme} » est déjà au lexique. Sa définition actuelle :</div>
+          <div className="font-medium">
+            « {res.existe.terme} » est déjà au lexique ({mesure(res.existe.explication, res.existe.le)}). Sa définition actuelle :
+          </div>
           <div className="mt-1 max-h-32 overflow-y-auto whitespace-pre-line text-neutral-700"><Texte texte={res.existe.explication} /></div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" disabled={enCours} onClick={() => envoyer(true)}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" disabled={enCours || compte(texte).trop > 0} onClick={() => envoyer(true)}
               className="rounded-lg bg-amber-700 px-3 py-1.5 text-white disabled:opacity-40">Remplacer par ta définition</button>
             <button type="button" disabled={enCours} onClick={() => setRes(null)} className={PETIT_BOUTON}>Garder l&apos;actuelle</button>
+            <Compteur texte={texte} />
           </div>
         </div>
       ) : (
@@ -343,6 +367,7 @@ export function AjouterAuLexique({ lexique, ouverts }: { lexique: TermeDuLexique
             className={`rounded-lg px-3 py-1.5 text-white disabled:opacity-40 ${remplace ? "bg-amber-700" : "bg-violet-700"}`}>
             {enCours ? "J'écris…" : remplace ? "Remplacer la définition" : "Ajouter au lexique"}
           </button>
+          <Compteur texte={texte} />
           {res ? <span className={res.ok ? "text-emerald-800" : "text-rose-700"}>{res.ok ? "✓ " : ""}{res.message}</span> : null}
         </div>
       )}
@@ -404,7 +429,9 @@ function EntreeLexique({ l }: { l: TermeDuLexique }) {
         {genre !== "definition" ? (
           <span className="rounded bg-neutral-100 px-1.5 text-xs text-neutral-600">{genre === "exclu" ? "exclu" : "mal interprété"}</span>
         ) : null}
-        <span className="ml-auto shrink-0 text-xs text-neutral-400">{jour(l.appris_le)}</span>
+        <span className="ml-auto shrink-0 text-xs tabular-nums text-neutral-500">
+          {genre === "definition" ? mesure(l.explication, l.appris_le) : dateEtHeure(l.appris_le)}
+        </span>
         {!edition ? (
           <button type="button" onClick={ouvrir} className="shrink-0 text-xs text-violet-700 hover:underline">
             {genre === "definition" ? "Modifier" : "Définir"}
@@ -413,14 +440,15 @@ function EntreeLexique({ l }: { l: TermeDuLexique }) {
       </div>
       {edition ? (
         <div className="mt-1 space-y-2">
-          <textarea value={texte} rows={Math.min(12, Math.max(3, texte.split("\n").length + 1))} maxLength={TEXTE_MAX} autoFocus
+          <textarea value={texte} rows={Math.min(12, Math.max(3, texte.split("\n").length + 1))} autoFocus
             onChange={(e) => setTexte(e.target.value)}
-            onKeyDown={(e) => surEntree(e, setTexte, () => { if (!enCours && texte.trim()) enregistrer(); })}
+            onKeyDown={(e) => surEntree(e, setTexte, () => { if (!enCours && texte.trim() && !compte(texte).trop) enregistrer(); })}
             placeholder={`Ce qu'est « ${l.terme} », avec tes mots — ↩ l'enregistre, ⌘↩ va à la ligne`} className={CHAMP} />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={enCours || !texte.trim()} onClick={enregistrer}
+            <button type="button" disabled={enCours || !texte.trim() || compte(texte).trop > 0} onClick={enregistrer}
               className="rounded-lg bg-violet-700 px-3 py-1.5 text-white disabled:opacity-40">{enCours ? "J'écris…" : "Enregistrer"}</button>
             <button type="button" disabled={enCours} onClick={() => setEdition(false)} className={PETIT_BOUTON}>Annuler</button>
+            <Compteur texte={texte} />
           </div>
         </div>
       ) : (

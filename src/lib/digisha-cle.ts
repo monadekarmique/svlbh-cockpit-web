@@ -15,15 +15,29 @@ export function cleLarge(p: string | null | undefined): string {
 }
 
 export const TERME_MAX = 120;   // the base keeps 120 characters of a term
-export const TEXTE_MAX = 4000;  // and 4000 of its text: beyond, it would cut silently, so the page refuses first
+// and 5500 of its text — pose 2026-12-11a (Patrick, 11.12.2026: « il te faut me modifier cette limite à 5500 caractères »),
+// 4000 before. Beyond, the base would cut silently, so the page counts and refuses first.
+export const TEXTE_MAX = 5500;
+
+/** Characters as the base counts them: length() counts code points, so 🙏 is one character, not two. */
+export const longueur = (s: string) => Array.from(s).length;
+
+/**
+ * The counter under a definition being written (Patrick, 11.12.2026: « je veux que le nombre de caractère soient affiché
+ * dans la fenêtre et la date »): what the base will keep (the page sends the trimmed text), and how far over the limit.
+ */
+export function compte(texte: string): { n: number; trop: number; presque: boolean } {
+  const n = longueur(texte.trim());
+  return { n, trop: Math.max(0, n - TEXTE_MAX), presque: n > TEXTE_MAX * 0.9 && n <= TEXTE_MAX };
+}
 
 /** Why the entry cannot be sent as it is, or null. */
 export function saisieRefusee(terme: string, texte: string): string | null {
   const t = terme.trim(), x = texte.trim();
   if (!t) return "le terme est vide";
   if (!x) return "la définition est vide";
-  if (t.length > TERME_MAX) return `le terme a ${t.length} caractères, ${TERME_MAX} au plus`;
-  if (x.length > TEXTE_MAX) return `la définition a ${x.length} caractères, ${TEXTE_MAX} au plus`;
+  if (longueur(t) > TERME_MAX) return `le terme a ${longueur(t)} caractères, ${TERME_MAX} au plus`;
+  if (longueur(x) > TEXTE_MAX) return `la définition a ${longueur(x)} caractères, ${TEXTE_MAX} au plus`;
   if (!cleLarge(t)) return "le terme ne garde aucune lettre (seulement des parenthèses ou des signes)";
   return null;
 }

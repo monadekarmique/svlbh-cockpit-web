@@ -2,7 +2,23 @@
 // onglets, une question à la fois, « À valider » par savoir, genre d'une ligne du lexique.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { genreDuLexique, grouperAValider, ongletDe, suivante } from "../src/lib/digisha-savoirs-page.ts";
+import { dateEtHeure, genreDuLexique, grouperAValider, nombre, ongletDe, suivante } from "../src/lib/digisha-savoirs-page.ts";
+
+// 11.12.2026, Patrick : « je veux que le nombre de caractère soient affiché dans la fenêtre et la date ».
+test("la date d'une définition se lit à l'heure suisse, avec l'heure", () => {
+  // « Protocole 450 % », appris_le rendu par la base : 2026-12-10 21:56:28.778093+00
+  assert.equal(dateEtHeure("2026-12-10T21:56:28.778093+00:00"), "10.12.26 à 22h56");
+  assert.equal(dateEtHeure("2026-07-01T10:05:00Z"), "01.07.26 à 12h05");      // heure d'été : +2
+  assert.equal(dateEtHeure("2026-12-10T23:30:00Z"), "11.12.26 à 00h30");      // minuit passé : le jour suivant
+  assert.equal(dateEtHeure(null), "—");
+  assert.equal(dateEtHeure("pas une date"), "—");
+});
+
+test("un nombre de caractères s'écrit avec ses milliers séparés", () => {
+  assert.equal(nombre(4808).replace(/\D/g, ""), "4808");
+  assert.notEqual(nombre(4808), "4808");
+  assert.equal(nombre(812), "812");
+});
 
 test("l'onglet se lit dans l'adresse ; inconnu ou absent, c'est « À apprendre »", () => {
   assert.equal(ongletDe("lexique"), "lexique");

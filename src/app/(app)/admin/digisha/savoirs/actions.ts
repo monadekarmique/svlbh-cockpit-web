@@ -16,7 +16,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSt6 } from "@/lib/owner-gate";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { effetPrevu, messageDeLaBase, saisieRefusee, type LigneDuLexique } from "@/lib/digisha-cle";
+import { effetPrevu, longueur, messageDeLaBase, saisieRefusee, TEXTE_MAX, type LigneDuLexique } from "@/lib/digisha-cle";
 
 const PATRICK = "52adbc98-d2b0-4444-b89c-b1311a02a983";
 const PAGE = "/admin/digisha/savoirs";
@@ -44,6 +44,8 @@ export async function repondreTerme(id: string, texte: string): Promise<Resultat
   const mots = texte.trim();
   if (!t) return { ok: false, message: "terme introuvable" };
   if (!mots) return { ok: false, message: "rien d'écrit" };
+  // 11.12.2026 : la base garde 5500 caractères (pose 2026-12-11a) ; au-delà elle couperait sans le dire, donc on refuse ici
+  if (longueur(mots) > TEXTE_MAX) return { ok: false, message: `la définition a ${longueur(mots)} caractères, ${TEXTE_MAX} au plus` };
   const sb = createAdminClient();
   const { data, error } = await sb.rpc("digisha_a_apprendre_appris_en_seance", {
     p_terme: t.terme, p_texte: mots, p_svlbh: PATRICK,
@@ -98,7 +100,7 @@ export async function malInterpreteTerme(id: string): Promise<Resultat> {
 }
 
 /** `existe` : le terme est déjà au lexique ; rien n'est écrit tant que Patrick n'a pas dit « Remplacer ». */
-export type ResultatAjout = Resultat & { existe?: { terme: string; explication: string } };
+export type ResultatAjout = Resultat & { existe?: { terme: string; explication: string; le: string | null } };
 
 export async function ajouterAuLexique(terme: string, texte: string, remplacer = false): Promise<ResultatAjout> {
   await requireSt6();
@@ -114,7 +116,7 @@ export async function ajouterAuLexique(terme: string, texte: string, remplacer =
     if (prevu.effet === "remplace") {
       return {
         ok: false, message: "déjà au lexique",
-        existe: { terme: prevu.ancien.terme, explication: prevu.ancien.reponse ?? "" },
+        existe: { terme: prevu.ancien.terme, explication: prevu.ancien.reponse ?? "", le: prevu.ancien.repondu_le },
       };
     }
   }
