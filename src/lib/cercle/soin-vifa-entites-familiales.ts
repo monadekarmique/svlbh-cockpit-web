@@ -122,7 +122,7 @@ export const LECTURE_PORTES = {
     "Deux cœurs, un ardent, un presque éteint — la seule différence est la porte. Et le geste : le VERROU (la gorgée d'eau qui force le nez), qui n'est pas la porte elle-même mais ce qui la tient.",
   echos: [
     "La porte du nez est la session 1 de « Garder le cap » (NO des sinus, alarme CO2) — rapprochement déjà acté côté programme.",
-    "Les portes d'entrée des présences sont doctrine Phantom Matrix : GV16 Nuque · CV12 Plexus · GV4 Sacrum (porte canonique des canaux Lmasc/Lfem — LA porte lignagère) · CV17 Cœur · GV20 Sommet.",
+    "Les portes d'entrée des présences sont doctrine Gu Zheng 蠱症 (ex-Phantom Matrix) : GV16 Nuque · CV12 Plexus · GV4 Sacrum (porte canonique des canaux Lmasc/Lfem — LA porte lignagère) · CV17 Cœur · GV20 Sommet.",
   ],
   gardeFou:
     "La bouche ne fait PAS partie des 5 portes canoniques. Le pont « bouche ouverte = porte laissée ouverte aux présences » serait séduisant mais il n'est PAS en doctrine — ne pas l'écrire, le MESURER (point 1 ci-dessous).",
