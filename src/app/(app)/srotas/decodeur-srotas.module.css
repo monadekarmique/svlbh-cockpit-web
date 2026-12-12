@@ -165,6 +165,24 @@
 .racine :global(.panneau.lecture .gradlymph .gpas) { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 11px; color: #555; font-family: ui-monospace, monospace; }
 .racine :global(.carte.pierres h2 .volet) { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .racine :global(.carte.pierres h2 .volet span) { font-size: 12px; color: #889; width: 12px; }
+/* Au-dessus du titre : Les syndromes selon MTC (Patrick 12.12), volet comme les Pierres, texte de lecture. */
+.racine :global(.carte.audessus) { margin: 0 0 10px; font-size: 13.5px; line-height: 1.55; color: #2b2b2b; }
+.racine :global(.carte.audessus.fermee) { padding-bottom: 4px; }
+.racine :global(.carte.audessus h2) { color: #6a1b4d; }
+.racine :global(.carte.audessus h2 .volet) { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.racine :global(.carte.audessus h2 .volet span) { font-size: 12px; color: #889; width: 12px; }
+.racine :global(.carte.audessus > div) { max-width: 110ch; }
+.racine :global(.carte.audessus .intro) { margin: 0 0 8px; }
+.racine :global(.carte.audessus h3) { font-size: 14px; color: #6a1b4d; margin: 12px 0 4px; border-top: 1px solid #eee; padding-top: 8px; }
+.racine :global(.carte.audessus p) { margin: 0 0 6px; }
+.racine :global(.carte.audessus ul) { margin: 0 0 6px; padding-left: 22px; list-style: disc; }
+.racine :global(.carte.audessus li) { margin-bottom: 4px; }
+.racine :global(.carte.audessus .sourceliste) { font-size: 11px; color: #889; margin-top: 8px; }
+/* Lecture repliée dans une section (Applications cliniques, 12.12). */
+.racine :global(.voletlecture) { margin: 8px 0 6px; border: 1px solid #e6dcef; border-radius: 8px; padding: 6px 12px; background: #fcf9fe; }
+.racine :global(.voletlecture > .volet) { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: #6a1b4d; min-height: 28px; }
+.racine :global(.voletlecture > .volet span) { font-size: 12px; color: #889; width: 12px; }
+.racine :global(.voletlecture.ouvert > .volet) { margin-bottom: 4px; }
 .racine :global(.carte.pierres.fermee .pchar) { margin-bottom: 2px; }
 .racine :global(.carte.pierres .pchoisies) { font-size: 12px; color: #6b2450; }
 .racine :global(.panneau.lecture .livre .ltrad) { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; margin: -4px 0 0; pointer-events: none; }
@@ -296,7 +314,7 @@
   .racine :global(.carte.pierres .pt) { gap: 8px; }
   .racine :global(.carte.pierres .pinfo) { width: 34px; height: 34px; font-size: 15px; border-radius: 8px; flex: none; }
   .racine :global(.carte.pierres .pplus) { width: 36px; height: 36px; font-size: 18px; flex: none; }
-  .racine :global(.carte.pierres h2 .volet) { min-height: 36px; }
+  .racine :global(.carte.pierres h2 .volet), .racine :global(.carte.audessus h2 .volet), .racine :global(.voletlecture > .volet) { min-height: 36px; }
   .racine :global(.wushen .wsbt) { width: 38px; height: 38px; }
   .racine :global(.wushen .wsnom) { padding: 8px 0; }
   .racine :global(.solit) { min-height: 32px; align-items: center; }

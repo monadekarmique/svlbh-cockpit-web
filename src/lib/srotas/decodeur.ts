@@ -83,7 +83,9 @@ export function libelleListe(n: number | string, k: string): string {
 }
 /** Lectures à lire sous un numéro (ex. 102 Fallopian tubes : fibromes) — texte seul, rien à cocher. */
 export type BlocGradient = { type: "gradient"; id: string; titre: string; releve: string; source: string; pas: number };
-export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "ol"; items: string[] } | { type: "wushen" } | BlocGradient;
+export type BlocLecture = { type: "h4" | "p"; text: string } | { type: "ul"; items: string[] } | { type: "ol"; items: string[] } | { type: "wushen" } | BlocGradient
+  /** Une lecture repliée dans une section (Applications cliniques de SP4, Patrick 12.12.2026). */
+  | { type: "volet"; lecture: Lecture };
 /** Une clé du soin matinal choisie sous un bloc gradient (hex de la clé, libellé de séance et date). */
 export type CleGradient = { id: string; hex: string; label: string };
 /** La clé choisie et le gradient calculé au moment du choix (okhsl.ts, gradientComplementaire). */
@@ -99,6 +101,8 @@ export type WuShen = { titre: string; sous: string; ordre_defaut: string[]; espr
 export type TermeLecture = { id: string; terme: string; releve?: string; titre: string; multiple: boolean; source: string; groupes: { titre: string; items: ItemListe[] }[] };
 export type Lecture = { id: string; titre: string; intro: string; source: string; sections: { titre: string; blocs: BlocLecture[] }[]; termes?: TermeLecture[]; wushen?: WuShen; livre?: string };
 export let LECTURES: Record<string, Lecture[]> = {};
+/** Au-dessus du titre « Décodeur des srotas » : Les syndromes selon MTC (Patrick 12.12.2026). */
+export let AU_DESSUS: Lecture | null = null;
 export const wuShenDe = (n: number | string): WuShen | undefined => (LECTURES[n] ?? []).find((l) => l.wushen)?.wushen;
 /** L'ordre de l'arborescence Wu Shen d'un numéro : celui de la séance, sinon l'ordre par défaut. */
 export function ordreWuShen(e: Etat, n: number | string): string[] {
@@ -471,6 +475,7 @@ export function installerSpec(spec: Spec): void {
   NIVEAUX_CHARGE = spec.pierres.charge.niveaux as { des: number; texte: string; couleur: string }[];
   CHARGES_MANUELLES = spec.pierres.charge.manuelle.niveaux as { id: string; texte: string; couleur: string }[];
   LECTURES = spec.lectures.sur as Record<string, Lecture[]>;
+  AU_DESSUS = (spec.au_dessus?.lecture ?? null) as Lecture | null;
   REACT_TITRE = spec.reactivations.titre as string;
   REACT_SUR = spec.reactivations.sur as string[];
   STAGES_VOIE = spec.reactivations.stages as StageVoie[];

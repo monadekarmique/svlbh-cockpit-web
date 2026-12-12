@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import styles from "./decodeur-srotas.module.css";
 import {
   BDE, BDE_TYPES, CHARTE_EMOTIONS, CHOIX_UNIQUE, CLE_CHROMA, COUCHES, COURT, DONNEES, EMO_MAX, EMO_SUR,
-  FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, POINTS_ARRIVEE, POINTS_CONSOLIDATION, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, PONTS_STATUT, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
+  AU_DESSUS, FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, POINTS_ARRIVEE, POINTS_CONSOLIDATION, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, PONTS_STATUT, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
   choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, relireSeance, nomGu, pontsTouches, releve, srotasTouches,
@@ -54,8 +54,9 @@ function Menu({ id, titre, ouvert, setOuvert, classe = "", panneau = "", childre
   );
 }
 
-/** **gras** du texte collé par Patrick (lecture du 18, 11.12) : rendu en gras, sans les astérisques. */
-const gras = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
+/** **gras** (lecture du 18, 11.12) et *italique* (syndromes MTC, 12.12) du texte collé par Patrick : rendus sans les astérisques. */
+const gras = (t: string) => t.split(/(\*\*.+?\*\*|\*[^*\s][^*]*?\*)/g).map((x, i) => (i % 2 === 0 ? x
+  : x.startsWith("**") ? <strong key={i}>{x.slice(2, -2)}</strong> : <em key={i}>{x.slice(1, -1)}</em>));
 
 /** Une lecture : un terme souligné ouvre sa fenêtre de choix ; les choix s'affichent sous le terme, sous le numéro et dans le relevé. */
 function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
@@ -108,10 +109,26 @@ function LectureTexte({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE:
             : b.type === "ol" ? <ol key={i}>{b.items.map((x) => <li key={x}>{texte(x)}</li>)}</ol>
             : b.type === "wushen" ? (l.wushen ? <ArbreWuShen key={i} n={n} w={l.wushen} e={e} setE={setE} /> : null)
             : b.type === "gradient" ? <GradientLymph key={i} n={n} b={b} e={e} setE={setE} />
+            : b.type === "volet" ? <VoletLecture key={i} n={n} l={b.lecture} e={e} setE={setE} />
             : b.type === "h4" ? <h4 key={i}>{texte(b.text)}</h4> : <p key={i}>{texte(b.text)}</p>))}
         </section>
       ))}
       <div className="sourceliste">{l.source}</div>
+    </div>
+  );
+}
+
+/** Une lecture repliée dans une section (Applications cliniques, Patrick 12.12) : fermée au départ ; ouverte ou
+ *  fermée, la position est gardée dans ce navigateur, hors de la séance. */
+function VoletLecture({ n, l, e, setE }: { n: number; l: Lecture; e: Etat; setE: (f: (x: Etat) => Etat) => void }) {
+  const cle = `${CLE}-volet-${l.id}-ouvert`;
+  const [ouvert, setOuvert] = useState(() => localStorage.getItem(cle) === "1");
+  useEffect(() => { localStorage.setItem(cle, ouvert ? "1" : "0"); }, [cle, ouvert]);
+  return (
+    <div className={`voletlecture ${ouvert ? "ouvert" : ""}`}>
+      <button type="button" className="volet" onClick={() => setOuvert((x) => !x)} title={ouvert ? "Fermer le volet" : "Ouvrir le volet"}>
+        <span>{ouvert ? "▾" : "▸"}</span> {l.titre}</button>
+      {ouvert && <LectureTexte n={n} l={l} e={e} setE={setE} />}
     </div>
   );
 }
@@ -324,6 +341,9 @@ function Decodeur() {
   // Volet Pierres replié ou ouvert : gardé dans ce navigateur, hors de la séance (Patrick 05.12).
   const [pierresFermees, setPierresFermees] = useState(() => localStorage.getItem(CLE + "-pierres-fermees") === "1");
   useEffect(() => { localStorage.setItem(CLE + "-pierres-fermees", pierresFermees ? "1" : "0"); }, [pierresFermees]);
+  // Volet « Les syndromes selon MTC », au-dessus du titre : même règle que les Pierres (Patrick 12.12).
+  const [syndromesFermes, setSyndromesFermes] = useState(() => localStorage.getItem(CLE + "-syndromes-fermes") === "1");
+  useEffect(() => { localStorage.setItem(CLE + "-syndromes-fermes", syndromesFermes ? "1" : "0"); }, [syndromesFermes]);
   const [saisie, setSaisie] = useState("");
   // Écran qui donne moins de place qu'un 13 pouces : on le dit une fois, et on laisse continuer (Patrick, 05.12).
   // Un iPad 13 pouces dont l'affichage est agrandi se présente comme un petit écran : le choix « Continuer » se
@@ -392,6 +412,13 @@ function Decodeur() {
       )}
       {/* Seulement là où c'est vrai : couché, il faut au moins 1 000 points pour tenir le tableau et les cartes côte à côte. */}
       {grandCote >= 1000 && <div className="ds-paysage">Tourne l&apos;iPad en paysage : le tableau et les cartes tiennent côte à côte.</div>}
+      {AU_DESSUS && (
+        <div className={`carte audessus ${syndromesFermes ? "fermee" : ""}`}>
+          <h2><button type="button" className="volet" onClick={() => setSyndromesFermes((x) => !x)} title={syndromesFermes ? "Ouvrir le volet" : "Fermer le volet"}>
+            <span>{syndromesFermes ? "▸" : "▾"}</span> {AU_DESSUS.titre}</button></h2>
+          {!syndromesFermes && <LectureTexte n={0} l={AU_DESSUS} e={e} setE={setE} />}
+        </div>
+      )}
       <div className="ds-entete">
         <h1>Décodeur des srotas</h1>
         <div><label>Point d&apos;arrivée</label>

@@ -369,3 +369,38 @@ test("écran : l'avis « au moins 13 pouces » se propose sous un grand côté d
   assert.match(ecran, /className=\{`c\$\{c\}/, "chaque cellule porte sa colonne");
   assert.match(ecran, /setCoucheVue\(coucheVue === c \? 0 : c\)/, "toucher la colonne ouverte la referme");
 });
+
+test("au-dessus du titre : Les syndromes selon MTC, le texte de Patrick (12.12), mot pour mot", () => {
+  const l = D.AU_DESSUS;
+  assert.equal(l.titre, "Les syndromes selon MTC");
+  assert.match(l.intro, /^Le point \*\*SP4 \(Gongsun\)\*\*, situé sur le méridien de la Rate/);
+  assert.deepEqual(l.sections.map((s) => s.titre), [
+    "🩺 Les syndromes selon la Médecine Traditionnelle Chinoise (MTC)",
+    "🔬 Applications cliniques et syndromes médicaux occidentaux",
+    "💎 En résumé",
+  ]);
+  assert.deepEqual(l.sections.map((s) => s.blocs.map((b) => b.type).join(",")), ["p,ul", "p,ul,volet", "p,p"]);
+  assert.equal(l.sections[0].blocs[1].items.length, 3);
+  assert.equal(l.sections[1].blocs[1].items.length, 3);
+  assert.match(l.sections[0].blocs[0].text, /\(ou \*Thoroughfare Vessel\*\)\.$/);
+  assert.match(l.sections[0].blocs[1].items[1], /souvent appelé « mer des sangs »/);
+  assert.match(l.sections[0].blocs[1].items[0], /C'est son application la plus courante, radiesthésiquement dans 93 % des cas\. Le point/, "Patrick 12.12");
+  assert.match(l.sections[2].blocs[0].text, /troubles fonctionnels digestifs et douloureux\.$/);
+});
+
+test("Applications cliniques : volet replié à la fin de la section 🔬 (Patrick 12.12), mot pour mot", () => {
+  const blocs = D.AU_DESSUS.sections[1].blocs;
+  assert.deepEqual(blocs.map((b) => b.type), ["p", "ul", "volet"]);
+  const v = blocs[2].lecture;
+  assert.equal(v.titre, "Applications cliniques");
+  assert.match(v.intro, /^Le point \*\*SP4 \(Gongsun\)\*\* est effectivement au cœur/);
+  assert.match(v.intro, /\(SII\)\*\*\. Les recherches modernes/, "sans espace avant le point");
+  assert.deepEqual(v.sections.map((s) => s.titre), [
+    "🩺 Indications cliniques principales",
+    "⚙️ Mécanismes d'action étudiés",
+  ], "Marfan retiré (Patrick 12.12)");
+  assert.deepEqual(v.sections.map((s) => s.blocs.map((b) => b.type).join(",")), ["p,ul", "p,ul,p"]);
+  assert.equal(v.sections[1].blocs[1].items.length, 4);
+  assert.ok(!JSON.stringify(v.sections).includes("Marfan"));
+  assert.match(v.sections[1].blocs[2].text, /^Si vous souhaitez explorer un aspect particulier/);
+});
