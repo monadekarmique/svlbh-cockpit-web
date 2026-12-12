@@ -181,10 +181,11 @@
 /* Le volet dans la bande noire (Patrick 12.12) : toute la largeur, au-dessus du titre ; ouvert, il défile dans la bande
    au lieu de la grandir (la bande reste collée en haut de l'écran). */
 .racine :global(.ds-entete .carte.audessus) { flex-basis: 100%; background: transparent; box-shadow: none; border-radius: 0; padding: 0; margin: 0; color: #e6e6f0; }
-.racine :global(.ds-entete .carte.audessus h2) { color: #f2c4e2; font-size: 15px; margin: 0; }
+/* Titres vert tendre dans la bande noire (Patrick 12.12 : « pas rose mais vert tendre »). */
+.racine :global(.ds-entete .carte.audessus h2) { color: #b5e8a8; font-size: 15px; margin: 0; }
 .racine :global(.ds-entete .carte.audessus h2 .volet span) { color: #aab; }
 .racine :global(.ds-entete .carte.audessus > div) { max-height: 45vh; overflow-y: auto; margin-top: 8px; padding-right: 8px; }
-.racine :global(.ds-entete .carte.audessus h3) { color: #f2c4e2; border-top-color: #2e3150; }
+.racine :global(.ds-entete .carte.audessus h3) { color: #b5e8a8; border-top-color: #2e3150; }
 .racine :global(.ds-entete .carte.audessus .sourceliste) { color: #aab; }
 /* Lecture repliée dans une section (Applications cliniques, 12.12). */
 .racine :global(.voletlecture) { margin: 8px 0 6px; border: 1px solid #e6dcef; border-radius: 8px; padding: 6px 12px; background: #fcf9fe; }
