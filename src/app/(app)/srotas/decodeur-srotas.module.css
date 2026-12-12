@@ -187,6 +187,22 @@
 .racine :global(.ds-entete .carte.audessus > div) { max-height: 45vh; overflow-y: auto; margin-top: 8px; padding-right: 8px; }
 .racine :global(.ds-entete .carte.audessus h3) { color: #b5e8a8; border-top-color: #2e3150; }
 .racine :global(.ds-entete .carte.audessus .sourceliste) { color: #aab; }
+/* « Applications cliniques » dans la bande noire (Patrick 12.12, photo IMG_1726 : « pas lisible », « pourrait s'ouvrir
+   sur la droite pour utiliser la place à disposition ») : même fond sombre que la bande, titres vert tendre ; sur un écran
+   large, le texte principal garde la moitié gauche et le volet ouvert prend la moitié droite. */
+.racine :global(.ds-entete .voletlecture) { background: #1c1f38; border-color: #2e3150; color: #e6e6f0; }
+.racine :global(.ds-entete .voletlecture > .volet) { color: #b5e8a8; }
+.racine :global(.ds-entete .voletlecture > .volet span) { color: #aab; }
+@media (min-width: 1100px) {
+  .racine :global(.ds-entete .carte.audessus > div) { position: relative; max-width: none; }
+  .racine :global(.ds-entete .carte.audessus > div > .intro),
+  .racine :global(.ds-entete .carte.audessus > div > section),
+  .racine :global(.ds-entete .carte.audessus > div > .sourceliste) { max-width: 54%; }
+  .racine :global(.ds-entete .carte.audessus .voletlecture.ouvert) {
+    position: absolute; top: 0; right: 0; width: calc(46% - 20px); margin: 0; box-sizing: border-box;
+    max-height: calc(45vh - 16px); overflow-y: auto;
+  }
+}
 /* Lecture repliée dans une section (Applications cliniques, 12.12). */
 .racine :global(.voletlecture) { margin: 8px 0 6px; border: 1px solid #e6dcef; border-radius: 8px; padding: 6px 12px; background: #fcf9fe; }
 .racine :global(.voletlecture > .volet) { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: #6a1b4d; min-height: 28px; }
