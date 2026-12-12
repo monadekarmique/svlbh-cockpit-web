@@ -24,7 +24,7 @@ export type DnDApprenante = {
   /** UUIDv5 déterministe (cf. apprenanteSvlbhId) — clé pour les
    *  attributions DESA. Pas un vrai svlbh_id en DB. */
   svlbh_id: string;
-  tier: "st3-active" | "st1-active" | "formation" | "parcours-passif" | "cercle-akashique";
+  tier: "st4-active" | "st3-active" | "st1-active" | "formation" | "parcours-passif" | "cercle-akashique";
   emoji?: string;
   description?: string | null;
   niveaux_bloques?: number | null;
@@ -54,11 +54,13 @@ export type DnDApprenante = {
   apprenante_tier_updated_at?: string | null;
 };
 
-type ZoneKey = "st3-active" | "st1-active" | "formation" | "parcours-passif" | "cercle-akashique";
+type ZoneKey = "st4-active" | "st3-active" | "st1-active" | "formation" | "parcours-passif" | "cercle-akashique";
 
 // Ordre : ST3 actives en haut, puis ST2, puis ST1, puis les shamanes
 // passives, puis ex-passives. DEC Patrick 2026-05-29.
 const ZONES: Array<{ key: ZoneKey; emoji: string; title: string }> = [
+  // Patrick, 12.12.2026 : « Julia devient apprenante ST4 active » (Giulia Sonderegger, ST4 au profil depuis le 25.09).
+  { key: "st4-active", emoji: "💎", title: "Apprenantes ST4 actives" },
   { key: "st3-active", emoji: "🌟", title: "Apprenantes ST3 actives" },
   { key: "formation", emoji: "🌱", title: "Apprenantes ST2 actives" },
   { key: "st1-active", emoji: "🌱", title: "Apprenantes ST1 actives" },

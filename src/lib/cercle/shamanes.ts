@@ -17,6 +17,7 @@ export type ShamaneRole =
  * - t3-en-attente : ST3 en cours de certification (legacy, conservé pour compat)
  */
 export type ParticipantTier =
+  | "st4-active"
   | "st3-active"
   | "st1-active"
   | "formation"
@@ -103,10 +104,12 @@ export const APPRENANTES: Participant[] = [
   // Fabienne Carrard dans Apprenantes ST3 actives ni Giulia Sonderegger ».
   // Fabienne Carrard retirée : Patrick, 09.12.2026, « Fabienne est ST3 revoked - elle ne doit donc plus s'afficher dans les
   // apprenantes ST3 actives sur cockpit » (profil REVOKED depuis le 08.12). Sa ligne apprenante_tier reste, sans effet hors de la liste.
-  { name: "Giulia Sonderegger", tier: "st3-active", emoji: "🌿" },
+  // Patrick, 12.12.2026 : « Julia devient apprenante ST4 active » — Giulia passe dans « Apprenantes ST4 actives ».
+  { name: "Giulia Sonderegger", tier: "st4-active", emoji: "🌿" },
 ];
 
 export const TIER_LABEL: Record<ParticipantTier, string> = {
+  "st4-active": "Apprenante ST4 active",
   "st3-active": "Apprenante ST3 active",
   "st1-active": "Apprenante ST1 active",
   formation: "Apprenante ST2 active",
@@ -118,6 +121,7 @@ export const TIER_LABEL: Record<ParticipantTier, string> = {
 };
 
 export const TIER_COLOR: Record<ParticipantTier, string> = {
+  "st4-active": "#be123c", // rose — ST4, traitement des questions traumatiques
   "st3-active": "#d97706", // amber — maîtrise en chemin
   "st1-active": "#0ea5e9", // sky — naissance
   formation: "#10b981", // emerald — en mouvement
