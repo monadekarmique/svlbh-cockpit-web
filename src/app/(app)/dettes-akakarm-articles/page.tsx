@@ -43,6 +43,16 @@ const ITEMS: Item[] = [
     source: "palette-de-lumiere-presentation.html",
     kind: "doc",
   },
+  // (3) SP4 Gongsun et les huit points confluents — Patrick 12.12.2026 : « cette recherche pourrait donner lieu à un
+  // article », puis « oui tu écris l'articles sur SP4 ». Généré depuis le texte des volets de /srotas.
+  {
+    href: "/dettes-akakarm-docs/sp4-gongsun-et-les-huit-points-confluents.html",
+    label: "SP4 Gongsun et les huit points confluents",
+    context:
+      "Les syndromes selon la MTC, les huit points qui ouvrent les vaisseaux extraordinaires, les applications cliniques",
+    source: "sp4-gongsun-et-les-huit-points-confluents.html",
+    kind: "doc",
+  },
 ];
 
 export default function DettesAkaKarmArticlesPage() {

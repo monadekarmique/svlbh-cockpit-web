@@ -379,7 +379,7 @@ test("au-dessus du titre : Les syndromes selon MTC, le texte de Patrick (12.12),
     "🔬 Applications cliniques et syndromes médicaux occidentaux",
     "💎 En résumé",
   ]);
-  assert.deepEqual(l.sections.map((s) => s.blocs.map((b) => b.type).join(",")), ["p,ul", "p,ul,volet", "p,p"]);
+  assert.deepEqual(l.sections.map((s) => s.blocs.map((b) => b.type).join(",")), ["p,ul", "p,ul,volet", "p"], "phrase de fin de l'IA retirée (Patrick 12.12)");
   assert.equal(l.sections[0].blocs[1].items.length, 3);
   assert.equal(l.sections[1].blocs[1].items.length, 3);
   assert.match(l.sections[0].blocs[0].text, /\(ou \*Thoroughfare Vessel\*\)\.$/);
@@ -399,8 +399,8 @@ test("Applications cliniques : volet replié à la fin de la section 🔬 (Patri
     "🩺 Indications cliniques principales",
     "⚙️ Mécanismes d'action étudiés",
   ], "Marfan retiré (Patrick 12.12)");
-  assert.deepEqual(v.sections.map((s) => s.blocs.map((b) => b.type).join(",")), ["p,ul", "p,ul,p"]);
+  assert.deepEqual(v.sections.map((s) => s.blocs.map((b) => b.type).join(",")), ["p,ul", "p,ul"], "phrase de fin de l'IA retirée (Patrick 12.12)");
   assert.equal(v.sections[1].blocs[1].items.length, 4);
   assert.ok(!JSON.stringify(v.sections).includes("Marfan"));
-  assert.match(v.sections[1].blocs[2].text, /^Si vous souhaitez explorer un aspect particulier/);
+  assert.ok(!JSON.stringify(D.AU_DESSUS, (k, x) => (k === "source" ? undefined : x)).includes("n'hésitez pas"), "aucune formule de fin de l'IA dans les deux volets");
 });

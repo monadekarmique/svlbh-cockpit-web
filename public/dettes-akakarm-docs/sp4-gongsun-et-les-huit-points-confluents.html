@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000099">
+<meta name="robots" content="noindex, nofollow">
+<title>SP4 Gongsun et les huit points confluents — SVLBH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bleu-ancestral:#000099;
+  --plum:#8B3A62; --rose:#C27894; --cream:#F5EDE4; --gold:#B8965A;
+  --ink:#26183a; --ink-soft:#5b4a6b;
+  --serif:'Crimson Pro',Georgia,serif; --sans:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans); color:var(--ink); line-height:1.65;
+  background:var(--cream);
+  background-image:
+    radial-gradient(circle at 8% 6%, rgba(0,0,153,.08), transparent 38%),
+    radial-gradient(circle at 92% 4%, rgba(194,120,148,.10), transparent 40%);
+  -webkit-font-smoothing:antialiased;
+}
+.topnav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,237,228,.94);
+  backdrop-filter:saturate(180%) blur(10px);
+  -webkit-backdrop-filter:saturate(180%) blur(10px);
+  border-bottom:1px solid rgba(139,58,98,.15);
+  padding:10px 20px;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  font-size:.88rem;font-family:var(--sans);
+}
+.topnav a{color:var(--plum);text-decoration:none;font-weight:600;white-space:nowrap}
+.topnav a:hover{opacity:.75}
+.topnav .home{font-family:var(--serif);font-weight:700;font-size:1.05rem;letter-spacing:.01em}
+.topnav .back{display:inline-flex;align-items:center;gap:.3em}
+
+.wrap{max-width:880px;margin:0 auto;padding:24px 20px 80px}
+.hero{padding:32px 20px 24px;text-align:center}
+.kicker{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--plum);font-weight:600;margin-bottom:14px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5.5vw,3.1rem);line-height:1.08;color:var(--bleu-ancestral);letter-spacing:-.01em}
+.lede{margin-top:14px;font-size:1.05rem;color:var(--ink-soft);font-style:italic;max-width:620px;margin-inline:auto}
+.rule{margin:22px auto 0;width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--plum),transparent)}
+
+section{margin-top:36px}
+h2{font-family:var(--serif);font-size:1.9rem;color:var(--bleu-ancestral);font-weight:600;margin-bottom:8px;letter-spacing:-.01em;line-height:1.2}
+h2 .num{display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;border-radius:50%;background:var(--bleu-ancestral);color:#fff;font-family:var(--sans);font-size:.78rem;font-weight:700;text-align:center;margin-right:.55em;vertical-align:middle}
+h3{font-family:var(--serif);font-size:1.34rem;color:var(--plum);font-weight:600;margin:18px 0 8px}
+.sub{color:var(--ink-soft);font-size:.92rem;margin-bottom:14px}
+
+.card{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 1px 0 rgba(139,58,98,.06),0 8px 32px rgba(0,0,153,.06);margin:14px 0}
+.card p{margin-bottom:.65em}
+.card p:last-child{margin-bottom:0}
+
+ul.bullets{margin:8px 0 0 22px}
+ul.bullets li{margin:.4em 0;line-height:1.55}
+ul.bullets li strong{color:var(--plum)}
+
+.tag{display:inline-block;font:600 .68rem var(--sans);padding:.18em .55em;border-radius:6px;background:rgba(0,0,153,.08);color:var(--bleu-ancestral);margin-left:.4em;letter-spacing:.04em;text-transform:uppercase;vertical-align:.1em}
+
+.gradient-bar{height:18px;border-radius:9px;margin:14px 0 6px;background:linear-gradient(90deg,var(--bleu-ancestral) 0%,#3366cc 35%,#aac6ff 70%,#fff 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.gradient-label{font-size:.78rem;color:var(--ink-soft);font-style:italic;text-align:center}
+
+blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid var(--plum);background:rgba(139,58,98,.05);font-style:italic;color:var(--ink);line-height:1.55;border-radius:0 8px 8px 0}
+
+.cta{margin-top:36px;padding:22px 24px;border-radius:18px;background:linear-gradient(135deg,rgba(0,0,153,.08),rgba(139,58,98,.08));border:1px solid rgba(0,0,153,.15);text-align:center}
+.cta a{display:inline-block;margin-top:8px;padding:.7em 1.4em;background:var(--bleu-ancestral);color:#fff;border-radius:10px;text-decoration:none;font-weight:600;font-family:var(--sans)}
+.cta a:hover{opacity:.9}
+.cta-alt{margin-top:14px;padding:18px 22px;border-radius:14px;background:#fff;border:1px dashed rgba(139,58,98,.35);text-align:center}
+.cta-alt .alt-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--plum);font-weight:600;margin-bottom:8px}
+.cta-alt h3{font-family:var(--serif);font-size:1.2rem;color:var(--bleu-ancestral);margin:0 0 .35em}
+.cta-alt p{font-size:.94rem;color:var(--ink-soft);margin:.2em 0 .8em}
+.cta-alt a{display:inline-block;padding:.55em 1.1em;border:1px solid var(--bleu-ancestral);color:var(--bleu-ancestral);background:transparent;border-radius:10px;text-decoration:none;font-weight:600;font-family:var(--sans);font-size:.94rem}
+.cta-alt a:hover{background:var(--bleu-ancestral);color:#fff}
+
+.brand{text-align:center;font-size:.78rem;color:var(--ink-soft);margin-top:40px;font-style:italic}
+.brand strong{color:var(--plum);font-style:normal}
+
+.card h3:first-child{margin-top:0}
+.huit{width:100%;border-collapse:collapse;font-size:.94rem;margin-top:8px}
+.huit th{text-align:left;font:600 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--plum);padding:6px 8px;border-bottom:1px solid rgba(139,58,98,.25)}
+.huit td{padding:7px 8px;border-bottom:1px solid rgba(139,58,98,.10);vertical-align:top}
+.huit tr.sp4 td{background:rgba(0,0,153,.06)}
+.huit td.couple{font-weight:600;color:var(--bleu-ancestral);white-space:nowrap;vertical-align:middle;text-align:center}
+.huit .zh{color:var(--ink-soft)}
+.tablewrap{overflow-x:auto}
+.note{font-size:.88rem;color:var(--ink-soft);margin-top:12px}
+@media (max-width:480px){.huit{font-size:.84rem}.huit td,.huit th{padding:6px 4px}.card{padding:18px 16px}}
+</style>
+  <script src="/article-chrome.js" defer></script>
+</head>
+<body>
+<!-- Article écrit par bee srotas le 12.12.2026 sur le mot de Patrick : « cette recherche pourrait donner lieu à un article
+     sur cockpit.svlbh.com/dettes-akakram-articles », puis « oui tu écris l'articles sur SP4 et les ».
+     Sections 1 et 3 : le texte des volets de /srotas, généré depuis src/lib/srotas/decodeur-srotas-spec.json (au_dessus),
+     donc mot pour mot comme en ligne. Section 2 : src/lib/cercle/bazi.ts (EXTRA_VESSELS, keyPoints). -->
+
+<header class="hero">
+  <h1>SP4 Gongsun et les huit points confluents</h1>
+  <p class="lede">Le point Luo de la Rate qui ouvre le vaisseau Chong, ses syndromes, ses applications cliniques, et les sept autres points qui ouvrent les vaisseaux extraordinaires.</p>
+  <div class="rule"></div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2><span class="num">1</span>Les syndromes selon MTC</h2>
+    <div class="card">
+      <p>Le point <strong>SP4 (Gongsun)</strong>, situé sur le méridien de la Rate, est traditionnellement associé à plusieurs « syndromes » en médecine chinoise. Ces syndromes décrivent des tableaux cliniques que le point permet de traiter, et qui dépassent largement le simple cadre du pancréas.</p>
+      <h3>🩺 Les syndromes selon la Médecine Traditionnelle Chinoise (MTC)</h3>
+      <p>En MTC, le point SP4 est le point <strong>Luo</strong> du méridien de la Rate et l'un des <strong>huit points de communication</strong> (confluents), spécifiquement relié au <strong>vaisseau Chong</strong> (ou <em>Thoroughfare Vessel</em>).</p>
+      <ul class="bullets"><li><strong>Syndromes de la Rate et de l'Estomac</strong> : C'est son application la plus courante, radiesthésiquement dans 93 % des cas. Le point harmonise la Rate et l'Estomac, et traite les tableaux de <strong>vide</strong> ou de <strong>stagnation</strong> énergétique. On l'utilise pour des symptômes comme les douleurs gastriques, les vomissements, la perte d'appétit, les digestions difficiles, les diarrhées ou les douleurs abdominales.</li><li><strong>Syndromes du Vaisseau Chong (Chong Mai)</strong> : En tant que point confluent, SP4 régule le vaisseau Chong, souvent appelé « mer des sangs ». Il est indiqué dans les <strong>troubles gynécologiques</strong> (règles irrégulières, douleurs menstruelles) et les syndromes de <strong>« rébellion du Qi »</strong>, comme une sensation de ballonnement ou de douleur remontant de l'abdomen vers la poitrine (appelée <em>Ben Tun Qi</em>).</li><li><strong>Syndrome de « Plénitude de la Rate » (Spleen Excess)</strong> : Ce tableau moins fréquent peut se manifester par des maux de tête, de la fièvre, des vomissements et diarrhées aiguës (surtout en été), ou encore une certaine confusion mentale.</li></ul>
+      <h3>🔬 Applications cliniques et syndromes médicaux occidentaux</h3>
+      <p>Les recherches modernes et les compilations cliniques élargissent les indications du SP4 à d'autres syndromes et symptômes, souvent en association avec d'autres points :</p>
+      <ul class="bullets"><li><strong>Troubles digestifs variés</strong> : Gastrite, ulcère gastrique, entérocolite, dysenterie, et même des cas de <strong>surcharge pondérale</strong> ou d'obésité traités par acupuncture sur ce point.</li><li><strong>Douleurs et spasmes</strong> : Le point est utilisé pour les <strong>douleurs abdominales</strong> et les spasmes intestinaux, ainsi que pour des douleurs locales au pied.</li><li><strong>Autres atteintes</strong> : Certaines sources mentionnent son usage dans des syndromes comme la <strong>neurasthénie</strong> (fatigue nerveuse), l'anémie, ou encore des douleurs thoraciques et des palpitations (en lien avec le méridien de la Rate).</li></ul>
+      <h3>💎 En résumé</h3>
+      <p>Le point <strong>SP4</strong> est principalement lié aux <strong>syndromes digestifs</strong> (Rate/Estomac) et aux <strong>syndromes gynécologiques</strong> via la régulation du vaisseau Chong. Ses applications modernes confirment son rôle dans la prise en charge de divers troubles fonctionnels digestifs et douloureux.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>Les huit points confluents</h2>
+    <div class="card">
+      <p>Chacun des huit vaisseaux extraordinaires s'ouvre par un point des méridiens d'organes. Les huit points fonctionnent par couples : SP4 avec PC6, SI3 avec BL62, TE5 avec GB41, LU7 avec KI6.</p>
+      <div class="tablewrap">
+        <table class="huit">
+          <tr><th>Point</th><th>Vaisseau qu'il ouvre</th><th>Rôle</th><th>Couple</th></tr>
+          <tr class="sp4"><td><strong>SP4 Gongsun (公孫)</strong></td><td>Chong Mai <span class="zh">衝脈</span></td><td>Luo + point clé Chong Mai</td><td rowspan="2" class="couple">SP4 ↔ PC6</td></tr>
+          <tr><td><strong>PC6 Neiguan (內關)</strong></td><td>Yin Wei Mai <span class="zh">陰維脈</span></td><td>Luo + point clé Yin Wei Mai</td></tr>
+          <tr><td><strong>SI3 Houxi (後谿)</strong></td><td>Du Mai <span class="zh">督脈</span></td><td>Shu-stream + point clé Du Mai</td><td rowspan="2" class="couple">SI3 ↔ BL62</td></tr>
+          <tr><td><strong>BL62 Shenmai (申脈)</strong></td><td>Yang Qiao Mai <span class="zh">陽蹻脈</span></td><td>Point clé Yang Qiao Mai</td></tr>
+          <tr><td><strong>TE5 Waiguan (外關)</strong></td><td>Yang Wei Mai <span class="zh">陽維脈</span></td><td>Point clé Yang Wei Mai</td><td rowspan="2" class="couple">TE5 ↔ GB41</td></tr>
+          <tr><td><strong>GB41 Zulinqi (足臨泣)</strong></td><td>Dai Mai <span class="zh">帶脈</span></td><td>Shu-stream + point clé Dai Mai</td></tr>
+          <tr><td><strong>LU7 Lieque (列缺)</strong></td><td>Ren Mai <span class="zh">任脈</span></td><td>Luo + point clé Ren Mai</td><td rowspan="2" class="couple">LU7 ↔ KI6</td></tr>
+          <tr><td><strong>KI6 Zhaohai (照海)</strong></td><td>Yin Qiao Mai <span class="zh">陰蹻脈</span></td><td>Point clé Yin Qiao Mai</td></tr>
+        </table>
+      </div>
+      <p class="note">« Luo » et « confluent » sont deux rôles distincts. SP4, PC6 et LU7 portent les deux. TE5 est aussi le point Luo du Triple Réchauffeur en MTC classique. SI3, BL62, GB41 et KI6 sont des points confluents sans être des points Luo.</p>
+      <p class="note">Le point ouvert à une heure donnée se lit sur la page <a href="/linggui-bafa">Linggui Bafa</a> du cockpit.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>Applications cliniques</h2>
+    <div class="card">
+      <p>Le point <strong>SP4 (Gongsun)</strong> est effectivement au cœur de la prise en charge de plusieurs troubles fonctionnels digestifs (TFG), en particulier la <strong>dyspepsie fonctionnelle (DF)</strong> et le <strong>syndrome de l'intestin irritable (SII)</strong>. Les recherches modernes, tant cliniques que fondamentales, commencent à mieux comprendre son mode d'action.</p>
+      <h3>🩺 Indications cliniques principales</h3>
+      <p>Les TFG se caractérisent par des symptômes digestifs (douleurs, ballonnements, troubles du transit) sans lésion organique visible. Le SP4 est particulièrement étudié dans deux d'entre eux :</p>
+      <ul class="bullets"><li><strong>La dyspepsie fonctionnelle (DF)</strong> : Elle se manifeste par une gêne ou une douleur dans la partie haute de l'abdomen, une satiété précoce ou une sensation de plénitude après les repas. Une étude clinique récente a montré que l'acupuncture incluant le point <strong>SP4</strong>, en association avec les points <strong>ST36</strong> (Zusanli), <strong>PC6</strong> (Neiguan) et <strong>SP9</strong> (Yinlingquan), améliorait significativement ces symptômes chez des patients souffrant de DF de type « vide de la Rate et de l'Estomac ».</li><li><strong>Le syndrome de l'intestin irritable (SII)</strong> : Il associe des douleurs abdominales à des troubles du transit (diarrhée, constipation ou alternance). En médecine chinoise, le SP4 est utilisé pour traiter les tableaux de <strong>stagnation du Qi du Foie</strong> affectant les intestins, un déséquilibre fréquemment retrouvé dans le SII. Il est souvent associé au point <strong>PC6</strong> (Neiguan) pour harmoniser le haut et le bas du corps.</li></ul>
+      <h3>⚙️ Mécanismes d'action étudiés</h3>
+      <p>Les études scientifiques, principalement sur des modèles animaux, suggèrent que l'acupuncture au point SP4 agit à plusieurs niveaux :</p>
+      <ul class="bullets"><li><strong>Régulation de la motilité gastro-intestinale</strong> : Des études sur des rats avec une DF induite ont montré que l'électroacupuncture aux points <strong>PC6 et SP4</strong> améliorait la vitesse de vidange gastrique, qui était ralentie dans le groupe malade.</li><li><strong>Modulation de l'axe du stress (axe HPA)</strong> : Le stress est un facteur majeur dans les TFG. L'acupuncture sur <strong>PC6-SP4</strong> semble réguler l'axe hypothalamo-hypophyso-surrénalien (HPA), en diminuant notamment les niveaux de corticostérone (l'hormone du stress) chez les rats.</li><li><strong>Action sur les neurotransmetteurs et hormones digestives</strong> : Chez l'humain, l'acupuncture au point SP4 (dans un protocole incluant ST36, PC6, SP9) a été associée à une diminution des taux sériques de <strong>sérotonine (5-HT)</strong> et de <strong>peptide intestinal vasoactif (VIP)</strong>, deux substances impliquées dans la motilité et la sensibilité digestives.</li><li><strong>Réduction de l'hypersensibilité viscérale</strong> : Des études animales explorent la capacité de l'électroacupuncture sur <strong>PC6-SP4</strong> à réduire la sensibilité de l'intestin à la distension, un mécanisme clé de la douleur dans le SII.</li></ul>
+    </div>
+  </section>
+
+  <p class="brand"><strong>Digital Shaman Lab — SVLBH</strong> · décodeur des srotas, 12.12.2026</p>
+</div>
+</body>
+</html>
