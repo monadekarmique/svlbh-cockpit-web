@@ -20,6 +20,7 @@ import {
 import { chargerCles } from "@/lib/srotas/cles-soin-matinal";
 import { gradientComplementaire } from "@/lib/srotas/okhsl";
 import { traduire, traductionGoogle } from "@/lib/srotas/traduction-google";
+import { garderSeanceSrotas } from "@/lib/srotas/seances-actions";
 import type { BlocGradient, CleGradient } from "@/lib/srotas/decodeur";
 
 const CLE = "svlbh-cockpit-decodeur-srotas-v1";
@@ -269,6 +270,14 @@ function ArbreWuShen({ n, w, e, setE }: { n: number; w: WuShen; e: Etat; setE: (
   );
 }
 
+// L'identifiant de la séance en cours, pour la garder en base (carte 68375d8e) : créé au premier geste, oublié à la remise à zéro.
+const CLE_ID = CLE + "-seance-id";
+function idSeance(): string {
+  let id = localStorage.getItem(CLE_ID);
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem(CLE_ID, id); }
+  return id;
+}
+
 function charger(): Etat {
   try {
     const s = localStorage.getItem(CLE);
@@ -362,6 +371,14 @@ function Decodeur() {
 
   // Garder la séance à chaque geste.
   useEffect(() => { localStorage.setItem(CLE, JSON.stringify(e)); }, [e]);
+  // Et en base, quatre secondes après le dernier geste (carte 68375d8e, pose 2026-12-12c) : DiGiSha apprend des séances
+  // réelles. Une séance vide ne part pas ; une panne ne change rien à l'écran.
+  const vide = useMemo(() => JSON.stringify(etatVide()), []);
+  useEffect(() => {
+    if (JSON.stringify(e) === vide) return;
+    const t = setTimeout(() => { void garderSeanceSrotas(idSeance(), e); }, 4000);
+    return () => clearTimeout(t);
+  }, [e, vide]);
 
   // Un menu se ferme par Fermer, un clic à côté ou Échap.
   useEffect(() => {
@@ -382,6 +399,9 @@ function Decodeur() {
     if (razArme) {
       if (razTimer.current) clearTimeout(razTimer.current);
       setRazArme(false); setOuvert(null); setSaisie("");
+      // La séance finie part en base, marquée terminée ; la suivante aura son propre identifiant.
+      if (JSON.stringify(e) !== vide) void garderSeanceSrotas(idSeance(), e, true);
+      localStorage.removeItem(CLE_ID);
       localStorage.removeItem(CLE);
       setE(etatVide());
       return;
