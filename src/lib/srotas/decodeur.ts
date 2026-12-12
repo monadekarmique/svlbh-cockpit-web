@@ -243,6 +243,18 @@ export const etatVide = (): Etat => ({
   bde: {}, bdeFerme: [], emos: {}, forteresses: [], freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], chargeManuelle: "", gradients: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
+/** Relit une séance gardée (localStorage) écrite par une version plus ancienne du décodeur :
+ *  « UNexpressed » devenu « Unexpressed » (06.12) ; sur 26 et 34, « Abuse » devenu « Addiction »
+ *  (Patrick 12.12.2026 : « Addictions ») — la case cochée suit. Le 7 garde son « Abuse ». */
+export function relireSeance(s: string): Etat {
+  const e: Etat = { ...etatVide(), ...JSON.parse(s.replaceAll('"UNexpressed"', '"Unexpressed"')) };
+  const listes = { ...e.listes };
+  for (const n of ["26", "34"]) {
+    if (listes[n]) listes[n] = [...new Set(listes[n].map((v) => (v === "aoc|Abuse" ? "aoc|Addiction" : v)))];
+  }
+  return { ...e, listes };
+}
+
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
 export function libere(e: Etat, n: number): boolean {
   const g = e.gus[n] ?? [];

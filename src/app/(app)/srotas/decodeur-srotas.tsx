@@ -12,7 +12,7 @@ import {
   FREQ, GU, LECTURES, PIERRES, CHARGES_MANUELLES, FORTERESSES, basculerForteresse, charge, LISTES, choisirTerme, cleTerme, decouper, deplacerEsprit, dynamiqueWuXing, libelleTerme, ordreWuShen, type Lecture, type WuShen, cleListe, libelleListe, NIVEAUX_VOIE, POINTS_ARRIVEE, POINTS_CONSOLIDATION, PN, REACT_SUR, REACT_TITRE, STAGES_VOIE, PALETTE_URL, LIENS_110HZ, PAR_NO, PARTIES, PONTS, PONTS_STATUT, SOUS_PARTIES, SOUS_SOUS, cleSousSous, choisirSous, libellePartie, SROTAS,
   installerSpec, type Spec,
   ajouterBlocages, basculerBlocage, basculerSolution, basculerVert, choisirDansListe, choisirEmotion,
-  choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, nomGu, pontsTouches, releve, srotasTouches,
+  choisirArrivee, choisirGu, choisirVoie, cleCroisement, cleMonade, libelleVoie, choisirPartie, etatCouche, etatVide, libere, relireSeance, nomGu, pontsTouches, releve, srotasTouches,
   type Etat,
   ecranSousTreizePouces,
 } from "@/lib/srotas/decodeur";
@@ -255,8 +255,8 @@ function ArbreWuShen({ n, w, e, setE }: { n: number; w: WuShen; e: Etat; setE: (
 function charger(): Etat {
   try {
     const s = localStorage.getItem(CLE);
-    // « UNexpressed » corrigé en « Unexpressed » le 06.12 : une séance gardée avant garde sa case cochée.
-    if (s) return { ...etatVide(), ...JSON.parse(s.replaceAll('"UNexpressed"', '"Unexpressed"')) };
+    // Une séance gardée avant un renommage garde sa case cochée (Unexpressed 06.12, Addiction sur 26/34 12.12).
+    if (s) return relireSeance(s);
   } catch { /* séance illisible : on repart à vide */ }
   return etatVide();
 }

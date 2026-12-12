@@ -189,6 +189,9 @@ test("listes à cocher sur 7, 9, 16, 26, 34 (Patrick 05.12)", () => {
   assert.match(abo.items[0].label, /Ne mérite pas l'abondance — «\u202fJe n'ai pas le droit de prospérer\u202f»/);
   assert.deepEqual(D.LISTES["7"][0].items.map((i) => i.label), ["Abuse Consciousness", "Binge Eating Consciousness"]);
   assert.deepEqual(D.LISTES["26"], D.LISTES["34"]);
+  assert.deepEqual(D.LISTES["26"][0].items.map((i) => [i.value, i.label]), [["Addiction", "Addiction Consciousness"]], "26/34 : Addiction (Patrick 12.12)");
+  const vieille = JSON.stringify({ listes: { 7: ["aoc|Abuse"], 26: ["aoc|Abuse"], 34: ["aoc|Abuse", "aoc|Addiction"] } });
+  assert.deepEqual(D.relireSeance(vieille).listes, { 7: ["aoc|Abuse"], 26: ["aoc|Addiction"], 34: ["aoc|Addiction"] });
   assert.match(D.LISTES["9"][0].items[0].label, /suture coronale et l'os tympanal droit/);
   let e = D.etatVide();
   e = { ...e, listes: D.choisirDansListe(e.listes, 16, D.cleListe("abondance", "M6"), true) };
@@ -216,6 +219,10 @@ test("102 Fallopian tubes : lecture Fibromes, trois sections recopiées du Guide
   assert.deepEqual(l.sections.map((s) => s.titre), ["Le regard symbolique", "Le regard pragmatique", "Lecture MTC des fibromes — les méridiens impliqués"]);
   assert.ok(l.sections[2].blocs.some((b) => b.type === "h4" && b.text.startsWith("CV15 Jiuwei")));
   assert.equal(l.sections[2].blocs.at(-1).type, "wushen", "Wu Shen interactif à la fin de la lecture MTC");
+  const tout = JSON.stringify(l.sections);
+  assert.ok(!/En savoir plus|Lire aussi/.test(tout), "phrases de liens absents retirées (Patrick 12.12)");
+  assert.match(tout, /entre les séances\."/);
+  assert.match(tout, /dans les cas de fibromes\."/);
   assert.deepEqual(l.wushen.esprits.map((s) => s.name), ["Po", "Hun", "Shen", "Zhi", "Yi"]);
   assert.deepEqual(Object.keys(D.LECTURES), ["12", "18", "27", "37", "102"]);
   assert.equal(D.LECTURES["12"][0].livre, "enoch", "12 Energy : Livre d'Enoch (Patrick 05.12)");
