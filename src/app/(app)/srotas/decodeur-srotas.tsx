@@ -412,14 +412,15 @@ function Decodeur() {
       )}
       {/* Seulement là où c'est vrai : couché, il faut au moins 1 000 points pour tenir le tableau et les cartes côte à côte. */}
       {grandCote >= 1000 && <div className="ds-paysage">Tourne l&apos;iPad en paysage : le tableau et les cartes tiennent côte à côte.</div>}
-      {AU_DESSUS && (
-        <div className={`carte audessus ${syndromesFermes ? "fermee" : ""}`}>
-          <h2><button type="button" className="volet" onClick={() => setSyndromesFermes((x) => !x)} title={syndromesFermes ? "Ouvrir le volet" : "Fermer le volet"}>
-            <span>{syndromesFermes ? "▸" : "▾"}</span> {AU_DESSUS.titre}</button></h2>
-          {!syndromesFermes && <LectureTexte n={0} l={AU_DESSUS} e={e} setE={setE} />}
-        </div>
-      )}
       <div className="ds-entete">
+        {/* Dans la bande noire, au-dessus du titre (Patrick 12.12, photo IMG_1722). */}
+        {AU_DESSUS && (
+          <div className={`carte audessus ${syndromesFermes ? "fermee" : ""}`}>
+            <h2><button type="button" className="volet" onClick={() => setSyndromesFermes((x) => !x)} title={syndromesFermes ? "Ouvrir le volet" : "Fermer le volet"}>
+              <span>{syndromesFermes ? "▸" : "▾"}</span> {AU_DESSUS.titre}</button></h2>
+            {!syndromesFermes && <LectureTexte n={0} l={AU_DESSUS} e={e} setE={setE} />}
+          </div>
+        )}
         <h1>Décodeur des srotas</h1>
         <div><label>Point d&apos;arrivée</label>
           <select value={e.arrivee} onChange={(v) => setE(choisirArrivee(e, v.target.value))}>
