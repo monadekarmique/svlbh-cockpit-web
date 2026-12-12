@@ -1879,9 +1879,9 @@
    {"arrivee": "Incisive latérale mandibulaire", "consolidation": "Canine mandibulaire"}
   ],
   "seuls": {
-   "demande": "Patrick 11.12.2026 : « je veux ajouter à Point d'arrivée : Muqueuse gastrique - tissu conjonctif, Muqueuse gasdtrique - épithélium et dans point de consolidation Pharynx, oesophage -tissu conjonctif, estomac - muqueuse gastriqu, intesting grêle - duodenum, intestin grêle - iléon » ; sans paire : choisir l'un ne change pas l'autre",
-   "arrivee": ["Muqueuse gastrique – tissu conjonctif", "Muqueuse gastrique – épithélium"],
-   "consolidation": ["Pharynx, œsophage – tissu conjonctif", "Estomac – muqueuse gastrique", "Intestin grêle – duodénum", "Intestin grêle – iléon"]
+   "demande": "Patrick 11.12.2026 : « je veux ajouter à Point d'arrivée : Muqueuse gastrique - tissu conjonctif, Muqueuse gasdtrique - épithélium et dans point de consolidation Pharynx, oesophage -tissu conjonctif, estomac - muqueuse gastriqu, intesting grêle - duodenum, intestin grêle - iléon » ; puis 12.12.2026 : « on rajoute au point d'arrivée - la \"muqueuse gastro intestinale\" et \"estomac - oesophage\" et dans point de condolidation le \"rectum et canal anal\" » ; sans paire : choisir l'un ne change pas l'autre",
+   "arrivee": ["Muqueuse gastrique – tissu conjonctif", "Muqueuse gastrique – épithélium", "Muqueuse gastro-intestinale", "Estomac – œsophage"],
+   "consolidation": ["Pharynx, œsophage – tissu conjonctif", "Estomac – muqueuse gastrique", "Intestin grêle – duodénum", "Intestin grêle – iléon", "Rectum et canal anal"]
   }
  },
  "gu": {

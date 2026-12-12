@@ -136,9 +136,10 @@ test("accès /srotas : ST6 + Anne (DEC Patrick 02.12) + Giulia (DEC Patrick 05.1
 });
 
 test("points seuls (Patrick 11.12) : dans les menus, choisir l'arrivée ne change pas la consolidation", () => {
-  assert.deepEqual(D.POINTS_ARRIVEE.slice(-2), ["Muqueuse gastrique – tissu conjonctif", "Muqueuse gastrique – épithélium"]);
-  assert.equal(D.POINTS_CONSOLIDATION.length, 6);
+  assert.deepEqual(D.POINTS_ARRIVEE.slice(-4), ["Muqueuse gastrique – tissu conjonctif", "Muqueuse gastrique – épithélium", "Muqueuse gastro-intestinale", "Estomac – œsophage"]);
+  assert.equal(D.POINTS_CONSOLIDATION.length, 7);
   assert.ok(D.POINTS_CONSOLIDATION.includes("Intestin grêle – iléon"));
+  assert.equal(D.POINTS_CONSOLIDATION.at(-1), "Rectum et canal anal", "Patrick 12.12");
   const e = D.choisirArrivee(D.etatVide(), "Muqueuse gastrique – épithélium");
   assert.equal(e.consolidation, D.POINT_CONSOLIDATION);
 });
