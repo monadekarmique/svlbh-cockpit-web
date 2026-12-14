@@ -204,6 +204,28 @@ test("listes à cocher sur 7, 9, 16, 26, 34 (Patrick 05.12)", () => {
   assert.equal(D.releve(e), "");
 });
 
+test("une séance gardée qui porte un numéro inconnu se relit sans page blanche (fable 03.12)", () => {
+  const vieille = JSON.stringify({
+    ordre: [5, 150, 18], solution: [150, 5], gus: { 5: ["Spell"], 150: ["Stain"] }, verts: ["5|Spell", "150|Stain"],
+    bde: { 150: "Angel" }, bdeFerme: [150], emos: { 150: ["x"] }, forteresses: [150, 5], freqs: { 150: ["y"] },
+    pns: { 150: ["10.1"] }, listes: { 150: ["aoc|Abuse"], 26: ["aoc|Abuse"] }, termes: { "150|t": ["z"] },
+    gradients: { "150|g": {} }, wushen: { 150: [] }, voie: { 150: { ame: [], surAme: [], monade: [] } }, choix1: { 150: "v" },
+  });
+  assert.throws(() => D.srotasTouches(JSON.parse(vieille)), TypeError, "sans le filtre, la page tombe");
+  const e = D.relireSeance(vieille);
+  assert.deepEqual(e.ordre, [5, 18]);
+  assert.deepEqual(e.solution, [5]);
+  assert.deepEqual(e.gus, { 5: ["Spell"] });
+  assert.deepEqual(e.verts, ["5|Spell"]);
+  assert.deepEqual(e.forteresses, [5]);
+  assert.deepEqual(e.listes, { 26: ["aoc|Addiction"] });
+  for (const k of ["bde", "emos", "freqs", "pns", "termes", "gradients", "wushen", "voie", "choix1"]) assert.deepEqual(e[k], {}, k);
+  assert.deepEqual(e.bdeFerme, []);
+  assert.deepEqual(D.srotasTouches(e), [1, 2]);
+  assert.doesNotThrow(() => D.releve(e));
+  assert.equal(D.libere(e, 5), true);
+});
+
 test("pont P20 : 19 le montre, un clic sur 119 le met aussi dans ce qui bloque (Patrick 05.12)", () => {
   let e = D.basculerBlocage(D.etatVide(), 19);
   const p = D.pontsTouches(e).find((x) => x.pont === "P20");

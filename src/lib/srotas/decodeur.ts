@@ -247,16 +247,32 @@ export const etatVide = (): Etat => ({
   bde: {}, bdeFerme: [], emos: {}, forteresses: [], freqs: {}, pns: {}, listes: {}, termes: {}, wushen: {}, pierres: [], chargeManuelle: "", gradients: {}, voie: {}, choix1: {}, disemb: false, parties: [], sous: {},
 });
 
+/** Un numéro que la spec en place connaît (clé « 5 » ou « 5|Spell » : le numéro est devant la barre). */
+const connu = (k: number | string) => PAR_NO[Number(String(k).split("|")[0])] !== undefined;
+function clesConnues<T>(o: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(o).filter(([k]) => connu(k)));
+}
+
 /** Relit une séance gardée (localStorage) écrite par une version plus ancienne du décodeur :
  *  « UNexpressed » devenu « Unexpressed » (06.12) ; sur 26 et 34, « Abuse » devenu « Addiction »
- *  (Patrick 12.12.2026 : « Addictions ») — la case cochée suit. Le 7 garde son « Abuse ». */
+ *  (Patrick 12.12.2026 : « Addictions ») — la case cochée suit. Le 7 garde son « Abuse ».
+ *  Un numéro que la spec ne connaît plus (donnée retirée ou renumérotée) est oublié : sans cela
+ *  srotasTouches() lit PAR_NO[n].srotas_no sur un numéro absent et la page reste blanche, sans le bouton
+ *  « Remettre à zéro » (vu par fable le 03.12, carte 86b69d94). Appeler après installerSpec(). */
 export function relireSeance(s: string): Etat {
   const e: Etat = { ...etatVide(), ...JSON.parse(s.replaceAll('"UNexpressed"', '"Unexpressed"')) };
-  const listes = { ...e.listes };
+  const listes = clesConnues(e.listes);
   for (const n of ["26", "34"]) {
     if (listes[n]) listes[n] = [...new Set(listes[n].map((v) => (v === "aoc|Abuse" ? "aoc|Addiction" : v)))];
   }
-  return { ...e, listes };
+  return {
+    ...e, listes,
+    ordre: e.ordre.filter(connu), solution: e.solution.filter(connu),
+    bdeFerme: e.bdeFerme.filter(connu), forteresses: e.forteresses.filter(connu), verts: e.verts.filter(connu),
+    gus: clesConnues(e.gus), bde: clesConnues(e.bde), emos: clesConnues(e.emos), freqs: clesConnues(e.freqs),
+    pns: clesConnues(e.pns), termes: clesConnues(e.termes), gradients: clesConnues(e.gradients),
+    wushen: clesConnues(e.wushen), voie: clesConnues(e.voie), choix1: clesConnues(e.choix1),
+  };
 }
 
 /** Une étiquette est libérée quand elle porte au moins un Gu et que tous sont verts. */
