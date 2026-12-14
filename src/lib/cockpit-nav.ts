@@ -408,6 +408,16 @@ export const COCKPIT_NAV: CockpitNavItem[] = [
     color: "#8B3A62",
     group: "akakarm",
   },
+  // Envoyer un article aux apprenantes ST3+ actives (carte 8bf8cb45, Patrick 14.12.2026) — ST6.
+  {
+    href: "/envoi-article",
+    label: "Envoyer un article",
+    navLabel: "Envoi",
+    icon: "📨",
+    desc: "Aux apprenantes ST3+ actives par WhatsApp (z3 par défaut) : lien vers priv, « Envoyé par ton mentor »",
+    color: "#8B3A62",
+    group: "akakarm",
+  },
 ];
 
 /** Items du NAV header (label court, sans Dashboard car ajouté séparément). */

@@ -6,12 +6,13 @@
 // Les policies d'écriture (insert 'out', mark read) passent par
 // peut_ecrire_stage(4) — même seuil canal z4, qui exclut en plus le « voir
 // comme » (le cockpit n'en est pas une surface).
-// Envoi : POST sur le bridge du chat, puis trace 'out' dans z3_message.
+// Envoi : POST sur le bridge du chat, puis trace 'out' dans z3_message (envoyerParPont, partagée avec l'envoi d'articles).
 // L'URL d'envoi et le besoin CF Access viennent du
 // REGISTRE public.bridge (source de vérité unique, DEC Patrick 2026-07-12) —
 // seuls les secrets restent en env (Z4_CF_ACCESS_CLIENT_ID / _SECRET).
 
 import { createClient } from "@/lib/supabase/server";
+import { envoyerParPont } from "@/lib/ponts/envoyer";
 
 async function requireZ4Queue() {
   const supabase = await createClient();
@@ -61,50 +62,7 @@ export async function sendZ3Message(
   bridge: string = "z3",
 ): Promise<{ ok: boolean; error?: string }> {
   const { supabase, user } = await requireZ4Queue();
-  const text = content.trim();
-  if (!text) return { ok: false, error: "Message vide" };
-  if (!/^[0-9]+@(s\.whatsapp\.net|lid|g\.us)$/.test(chatJid)) {
-    return { ok: false, error: "JID invalide" };
-  }
-  const { data: reg } = await supabase
-    .from("bridge")
-    .select("public_send_url, cf_access, is_active")
-    .eq("id", bridge)
-    .maybeSingle();
-  if (!reg) return { ok: false, error: `Bridge inconnu au registre : ${bridge}` };
-  if (!reg.is_active) return { ok: false, error: `Bridge ${bridge} inactif` };
-  if (!reg.public_send_url) {
-    return { ok: false, error: `Bridge ${bridge} sans URL d'envoi publique (registre)` };
-  }
-  const cfHeaders: Record<string, string> = reg.cf_access
-    ? {
-        "CF-Access-Client-Id": process.env.Z4_CF_ACCESS_CLIENT_ID ?? "",
-        "CF-Access-Client-Secret": process.env.Z4_CF_ACCESS_CLIENT_SECRET ?? "",
-      }
-    : {};
-  const resp = await fetch(reg.public_send_url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...cfHeaders },
-    body: JSON.stringify({ recipient: chatJid, message: text }),
-  });
-  const body = (await resp.json().catch(() => ({}))) as {
-    success?: boolean;
-    message_id?: string;
-    error?: string;
-  };
-  if (!resp.ok || !body.success) {
-    return { ok: false, error: body.error ?? `Bridge ${resp.status}` };
-  }
-  await supabase.from("z3_message").insert({
-    wa_message_id: body.message_id ?? null,
-    chat_jid: chatJid,
-    direction: "out",
-    content: text,
-    sent_by: user.id,
-    wa_timestamp: new Date().toISOString(),
-    bridge,
-  });
-  return { ok: true };
+  return envoyerParPont(supabase, bridge, chatJid, content.trim(), user.id);
 }
 
 export async function markChatRead(chatJid: string, bridge: string = "z3"): Promise<void> {
