@@ -11,7 +11,7 @@ export type Article = {
   titre: string;
   /** Adresse de l'article sur priv, gardée ST3 par priv (src/lib/gardes-de-lecture.ts de svlbh-priv-web). */
   cheminPriv: string;
-  /** Vrai quand fable a publié l'article sur priv : tant qu'il est faux, le cockpit n'envoie pas (le lien serait mort). */
+  /** Vrai quand l'article est publié sur priv : tant qu'il est faux, le cockpit n'envoie pas (le lien serait mort). */
   surPriv: boolean;
 };
 
@@ -20,13 +20,13 @@ export const ARTICLES: readonly Article[] = [
     slug: "sp4-gongsun-et-les-huit-points-confluents",
     titre: "SP4 Gongsun et les huit points confluents",
     cheminPriv: "/lire/dettes-akakarmiques/sp4-gongsun-et-les-huit-points-confluents",
-    surPriv: false,
+    surPriv: true, // en ligne sur priv depuis le 14.12.2026 à 16:40 (priv b223810, carte 56adf5c1)
   },
   {
     slug: "palette-de-lumiere-presentation",
     titre: "La Palette de Lumière — présentation, symbolique & mode d'emploi",
     cheminPriv: "/lire/dettes-akakarmiques/palette-de-lumiere-presentation",
-    surPriv: false,
+    surPriv: true, // en ligne sur priv depuis le 14.12.2026 à 16:40 (priv b223810, carte 56adf5c1)
   },
 ];
 

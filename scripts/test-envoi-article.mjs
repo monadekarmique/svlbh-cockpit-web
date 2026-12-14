@@ -54,7 +54,7 @@ test("une notification par personne, article et jour", () => {
   assert.equal(R.cleAntiDoublon("sp4", "id1", "2026-12-14"), "article_mentor:sp4:id1:2026-12-14");
 });
 
-test("tant que priv ne porte pas l'article, l'envoi reste fermé", () => {
-  // Bascule à true par fable quand l'article est publié sur priv (carte de priv) ; ce test se met à jour avec elle.
-  assert.deepEqual(R.ARTICLES.map((a) => a.surPriv), [false, false]);
+test("les deux articles sont sur priv : l'envoi est ouvert (priv b223810, 14.12 16:40, carte 56adf5c1)", () => {
+  // Un article ajouté à ARTICLES naît fermé (surPriv: false) jusqu'à sa publication sur priv ; ce test suit la liste.
+  assert.deepEqual(R.ARTICLES.map((a) => a.surPriv), [true, true]);
 });
